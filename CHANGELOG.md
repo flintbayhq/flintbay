@@ -13,10 +13,19 @@ Headings are the bare version, so the anchor for a version is its number without
 
 ## 0.1.12
 
+Released 2026-12-05.
+
 - Security: updated OpenTelemetry and web dependencies, including Vue I18n and DOMPurify.
 - Security: updated the media gateway to MediaMTX 1.22.1, including fixes in its DTLS stack.
 - Security: refreshed Debian packages in the amd64 and arm64 images, including PostgreSQL,
   OpenSSL, Kerberos, APT, Brotli, zlib and Zstandard.
+
+```
+ghcr.io/flintbayhq/flintbay:0.1.12
+index  sha256:6e3e6d86b2085dd907102c0f66eec8f843334c3514b86d0a1c74550f51dca5cf
+amd64  sha256:7d9be703c0b839f549c2c898f932470cc14e52befe63d0ad83a3b70d5bf8c614
+arm64  sha256:6e422f8a73dba6dc88cffdc2469479a1b3603427ba67ef95a8ab27c729ee5205
+```
 
 ## 0.1.11
 
