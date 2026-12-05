@@ -11,6 +11,13 @@ about the deployment is sent anywhere.
 Headings are the bare version, so the anchor for a version is its number without the dots:
 `#012` for 0.1.2.
 
+## 0.1.12
+
+- Security: updated OpenTelemetry and web dependencies, including Vue I18n and DOMPurify.
+- Security: updated the media gateway to MediaMTX 1.22.1, including fixes in its DTLS stack.
+- Security: refreshed Debian packages in the amd64 and arm64 images, including PostgreSQL,
+  OpenSSL, Kerberos, APT, Brotli, zlib and Zstandard.
+
 ## 0.1.11
 
 Released 2026-10-22.
