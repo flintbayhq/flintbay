@@ -67,7 +67,7 @@ right variant for the host, so the same tag works everywhere:
 | **amd64** (x86_64) | Desktop, server, cloud VMs |
 | **arm64** (aarch64) | Jetson Orin/Nano, Raspberry Pi 4/5 |
 
-> A version tag such as `flintbay:0.1.11` is immutable and covers both
+> A version tag such as `flintbay:0.1.12` is immutable and covers both
 > architectures; `latest` moves only when a stable version is published.
 > Pin a version in production — see [upgrading](docs/upgrading.md).
 
@@ -76,7 +76,7 @@ right variant for the host, so the same tag works everywhere:
 | | |
 |---|---|
 | **OS** | 64-bit Linux with Docker Engine and Compose v2. On a Raspberry Pi, use a 64-bit OS — there is no 32-bit (armv7) image |
-| **Memory** | About 220 MiB at idle, all services included (measured: 0.1.11 on amd64, `edge` profile, MCP on, no Sources). Plan for 1 GB free; video streams, many Sources and open dashboards add to it |
+| **Memory** | About 220 MiB at idle, all services included (measured: 0.1.12 on amd64, `edge` profile, MCP on, no Sources). Plan for 1 GB free; video streams, many Sources and open dashboards add to it |
 | **Disk** | About 320 MB download, 1.3 GB unpacked. A fresh data volume is about 50 MB and grows with audit and connection logs and with backups |
 | **Network** | Port `19580` for the browser. Port `8189` only for low-latency live video |
 | **Browser** | A current Chrome, Edge, Firefox or Safari, on desktop, tablet or phone |
@@ -106,10 +106,10 @@ architecture (`linux/arm64` or `linux/amd64`):
 
 ```bash
 # on a connected machine
-docker pull --platform linux/arm64 ghcr.io/flintbayhq/flintbay:0.1.11
-docker save --platform linux/arm64 ghcr.io/flintbayhq/flintbay:0.1.11 | gzip > flintbay-0.1.11.tar.gz
+docker pull --platform linux/arm64 ghcr.io/flintbayhq/flintbay:0.1.12
+docker save --platform linux/arm64 ghcr.io/flintbayhq/flintbay:0.1.12 | gzip > flintbay-0.1.12.tar.gz
 # on the target
-gunzip -c flintbay-0.1.11.tar.gz | docker load
+gunzip -c flintbay-0.1.12.tar.gz | docker load
 ```
 
 `docker save --platform` requires Docker 28 or later. On older Docker, drop
