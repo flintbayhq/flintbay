@@ -1,0 +1,130 @@
+{
+  "schemaVersion": 1,
+  "name": "WClimateTemplate",
+  "version": "1.0.0",
+  "sdkRange": "^1.2.0",
+  "meta": {
+    "title": "Climate",
+    "category": "display",
+    "icon": "device_thermostat",
+    "description": "Temperature, humidity and status"
+  },
+  "render": {
+    "chrome": "standard",
+    "preview": "live"
+  },
+  "composition": {
+    "type": "template",
+    "templateSyntax": 1,
+    "html": "<section class=\"climate\">\n  <h2>{{ params.climate.label }}</h2>\n  <p>{{ ports.temperature != null ? fixed(ports.temperature, 1) + ' °C' : '—' }}</p>\n  <p>{{ ports.humidity != null ? string(round(ports.humidity)) + '%' : '—' }}</p>\n  <svg viewBox=\"0 0 16 16\" role=\"img\" aria-label=\"Sensor online\" fb-if=\"ports.status\">\n    <circle cx=\"8\" cy=\"8\" r=\"5\" fill=\"currentColor\"/>\n  </svg>\n</section>",
+    "css": ":host { display: grid; color: var(--fb-content-primary); }\n.climate { padding: 8px; }\nsvg { width: 16px; color: #34865a; }"
+  },
+  "params": {
+    "climate": {
+      "properties": {
+        "label": {
+          "type": "string",
+          "default": "Climate",
+          "maxLength": 128
+        }
+      }
+    }
+  },
+  "style": {
+    "properties": {
+      "color": {
+        "type": "string",
+        "enum": [
+          "content-primary",
+          "content-secondary"
+        ],
+        "default": "content-primary"
+      }
+    }
+  },
+  "size": {
+    "default": {
+      "w": 240,
+      "h": 180
+    },
+    "min": {
+      "w": 100,
+      "h": 100
+    }
+  },
+  "layer": {
+    "z": 5,
+    "static": false
+  },
+  "interaction": {
+    "draggable": true,
+    "resizable": true,
+    "lock_aspect_ratio": false
+  },
+  "editor": {
+    "fields": [
+      {
+        "target": "instance.name",
+        "component": "FInputText",
+        "validation": "name"
+      },
+      {
+        "target": "params.climate.label",
+        "component": "FInputText"
+      },
+      {
+        "target": "instance.description",
+        "component": "FTextarea",
+        "advanced": true
+      }
+    ]
+  },
+  "events": {},
+  "ports": {
+    "in": {
+      "temperature": {
+        "value_type": "number",
+        "direction": "in",
+        "semantic": "state",
+        "ack": "none",
+        "description": "Temperature in Celsius"
+      },
+      "humidity": {
+        "value_type": "number",
+        "direction": "in",
+        "semantic": "state",
+        "ack": "none",
+        "description": "Relative humidity percent"
+      },
+      "status": {
+        "value_type": "boolean",
+        "direction": "in",
+        "semantic": "state",
+        "ack": "none",
+        "description": "Sensor status"
+      }
+    },
+    "out": {}
+  },
+  "systemStates": {
+    "error": {
+      "value_type": "json",
+      "direction": "in",
+      "semantic": "state",
+      "ack": "none",
+      "description": "Error"
+    }
+  },
+  "permissions": [],
+  "assets": [],
+  "examples": [
+    {
+      "title": "Room",
+      "ports": {
+        "temperature": 22,
+        "humidity": 49,
+        "status": true
+      }
+    }
+  ]
+}

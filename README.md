@@ -20,7 +20,7 @@ Flintbay packages that reusable layer:
 - **Visual control-station builder** — arrange 42 reusable widgets for a laptop, tablet, phone, or built-in display
 - **Command feedback** — fire-and-forget, transport ACK, or execution confirmation by matching reported state
 - **Application plumbing included** — authentication, sessions, workspace RBAC, rate limits, audit logs, reconnect behavior, and persisted layouts
-- **AI-assisted configuration (MCP)** — 42 tools for creating sources, endpoints, widgets, and bindings from supported AI clients
+- **AI-assisted configuration (MCP)** — tools for creating sources, endpoints, widgets, and bindings from supported AI clients
 - **Local-first** — no cloud service, subscription, or telemetry required
 
 ## What You Can Build
@@ -355,6 +355,9 @@ curl -H "X-Memprof-Token: <your-secret>" "http://localhost:19580/api/debug/memor
 
 Flintbay ships with a built-in [MCP server](https://modelcontextprotocol.io/) — no separate install, no extra process to run. Generate a key in the UI and paste the config into your AI tool.
 
+For setup, client configurations, permission checks and revocation see the
+[MCP quickstart](docs/mcp/quickstart.md); agents can use the [widget guide](docs/mcp/SKILL.md).
+
 **Supported clients:** Kiro CLI, Claude Code, Claude Desktop, Cursor, Windsurf, Continue.dev, VS Code (Copilot Chat).
 
 ### Three steps
@@ -411,7 +414,7 @@ For Claude Desktop (uses the [`mcp-remote`](https://www.npmjs.com/package/mcp-re
 
 The AI handles widget creation, source setup, and bindings automatically.
 
-**42 tools** cover workspaces, widgets, sources/endpoints, bindings, payload discovery, and monitoring.
+MCP tools cover workspaces, widgets, sources/endpoints, bindings, payload discovery, and monitoring.
 
 Set `FLINTBAY_MCP_ENABLE=false` in `docker-compose.yml` to disable the bundled MCP server.
 
