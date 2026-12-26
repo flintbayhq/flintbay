@@ -35,11 +35,64 @@ All data lives in the `flintbay_data` Docker volume:
 - PostgreSQL password
 - Backup files
 
-As long as you don't delete the volume, your data survives any upgrade — with one
-exception, for volumes first created before 2026-07-25. See
+Keeping the volume preserves stored data, but a schema migration can change it and is
+not a substitute for a tested backup. Volumes first created before 2026-07-25 have an
+additional limitation. See
 [Volumes created before 2026-07-25](#volumes-created-before-2026-07-25).
 
 ## Breaking Changes
+
+### Widget and MCP release migrations
+
+When upgrading to a release containing migrations 024–028, startup adds responsive
+screen/widget layout settings (024), optional API-key workspace restriction (025),
+workspace consent for external models (026), and page-change receipts and undo
+snapshots (027), and the `widget_catalogue:manage` permission for `admin` and `editor`
+roles (028). The new `dashboard` and `full` presets include that permission. Existing
+keys that already had `workspace:update` (for example older `full` keys) receive it
+automatically, so they keep catalogue access. Other existing keys, such as older
+`dashboard` keys, keep their stored scopes, including after rotation: create a new key
+to gain it.
+Existing unrestricted keys remain unrestricted. Before upgrading,
+save a tested, off-volume database backup and record the exact old image tag or digest.
+These features are not all present in 0.1.12; check release notes for the image you use.
+
+### MCP data boundaries
+
+On releases with workspace-scoped keys, choose the workspace at key creation to narrow
+access; the owner's role and key scopes still apply. See [API keys](api-keys.md).
+Sharing device observations and log/health details with external models is off by
+default per workspace. A workspace administrator must explicitly enable it in the
+workspace settings via a browser session; an API key cannot change it. Configuration
+secrets are masked for API-key responses even when consent is enabled. Masking is not
+a guarantee that arbitrary free text contains no secrets; review data before sharing.
+Package samples are demonstrations, not device observations.
+
+### Optional page renderer
+
+Page preview works without a renderer but returns geometry diagnostics, not screenshots
+or visual rendering. An optional isolated `render` Compose profile exists for the
+separate renderer; it is not part of the standard public Compose file or main image.
+Do not expose its port publicly. A compatible renderer artifact and deployment recipe
+must be supplied by a release before enabling it; do not assume one is published.
+
+### Rollback after 024–028
+
+**Changing only the image tag is not a database rollback.** Stop all writers and retain
+the current data and an off-volume backup. The safest path is to restore the verified
+pre-upgrade database backup into an isolated datastore using the previous image and
+matching configuration, then test before resuming traffic. Do not start the previous
+application against the upgraded database. Changes made since that backup will be lost. Restore is
+destructive and must not run concurrently with application writers; see
+[Restore from Backup](#restore-from-backup). Back up external PostgreSQL separately.
+
+An empty disposable database was successfully downgraded from 027 to 023 and upgraded
+again; this does **not** prove a populated database can be downgraded without loss.
+Downgrade 028 removes the catalogue permission, its role grants and the scope from stored keys. Downgrade 024
+refuses responsive/non-default layouts or off-grid widget geometry.
+Downgrade 025 revokes workspace-restricted keys rather than widening their access;
+026 deletes stored consent, and 027 deletes page-change receipts and undo snapshots.
+Re-upgrading cannot recover those values. Do not force a downgrade by deleting data.
 
 ### Volumes created before 2026-07-25
 
@@ -138,6 +191,10 @@ Backups are auto-pruned after 7 days.
 
 ## Restore from Backup
 
+Stop or isolate all application and external database writers first. Take a separate
+backup of the current database before clearing its schema; this operation destroys
+the current contents. Use a maintenance environment, not a live deployment.
+
 The dump contains no `DROP` statements, so the schema has to be cleared first —
 restoring straight over a populated database fails on the first `CREATE`. Both
 commands read the container's own datastore credentials, so they work whether
@@ -223,4 +280,4 @@ docker buildx imagetools inspect ghcr.io/flintbayhq/flintbay:0.1.11
 | "cannot be upgraded by this version" | The volume predates 2026-07-25. See [Volumes created before 2026-07-25](#volumes-created-before-2026-07-25) — do not restart, it will not help |
 | "relation does not exist" during migration | Restarting repeats the same failure. Check `docker logs flintbay` for the recorded schema version and compare against the section above |
 | Lost data after upgrade | You deleted the volume. Restore from backup if available |
-| Want to rollback | Stop container, change image tag to previous version, start |
+| Want to rollback | See [Rollback after 024–028](#rollback-after-02428); do not merely change the image tag |

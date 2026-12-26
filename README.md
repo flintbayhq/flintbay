@@ -42,6 +42,7 @@ Flintbay packages that reusable layer:
 services:
   flintbay:
     image: ghcr.io/flintbayhq/flintbay:latest
+    container_name: flintbay
     ports:
       - "19580:19580"                       # web UI, API, MCP
       - "8189:8189/udp"                     # live video (WebRTC)
@@ -113,7 +114,9 @@ gunzip -c flintbay-0.1.11.tar.gz | docker load
 ```
 
 `docker save --platform` requires Docker 28 or later. On older Docker, drop
-the flag. The `pull --platform` above already chose the architecture.
+the flag. The `pull --platform` above already chose the architecture. Before the
+next command, change the Compose image from `:latest` to `:0.1.11` to use the
+loaded tag without a registry pull.
 
 ```bash
 docker compose up -d
@@ -390,7 +393,7 @@ claude mcp add --transport http flintbay http://localhost:19580/mcp \
   --header "Authorization: Bearer flintbay_pat_..."
 ```
 
-For Claude Desktop (uses the [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) shim since Desktop is stdio-only):
+For Claude Desktop using the third-party [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) bridge:
 
 ```json
 {
@@ -398,7 +401,7 @@ For Claude Desktop (uses the [`mcp-remote`](https://www.npmjs.com/package/mcp-re
     "flintbay": {
       "command": "npx",
       "args": [
-        "mcp-remote",
+        "mcp-remote@0.19.1",
         "http://localhost:19580/mcp",
         "--header",
         "Authorization:Bearer flintbay_pat_..."
@@ -434,8 +437,9 @@ be cleared first, so a plain `psql` replay into a running database fails.
 ## Deployment Administration
 
 Some things belong to the deployment rather than to a workspace: the accounts that
-can sign in, the personal access tokens that reach every workspace their owner
-belongs to, and the platform's own event log. Workspace roles cannot govern them —
+can sign in, the personal access tokens, and the platform's own event log. Keys can
+optionally be restricted to one workspace in releases supporting that feature.
+Workspace roles cannot govern these deployment-wide surfaces —
 an administrator of one workspace has no claim on accounts or events that concern
 the others.
 

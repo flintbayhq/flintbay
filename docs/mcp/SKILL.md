@@ -9,6 +9,13 @@ Connect using the [quickstart](quickstart.md). Confirm the target workspace with
 `list_workspaces()` and `set_active_workspace(workspace_id)`. Ask before changes; never
 send a command to real hardware without explicit authorization.
 
+The v1 manifest and instance contract identifiers are
+`https://flintbay.dev/schemas/widget/manifest/v1.json` and
+`https://flintbay.dev/schemas/widget/instance/v1.json`. These are stable identifiers,
+not runtime fetch dependencies; publication at those URLs is not guaranteed yet.
+The developer surface belongs on `flintbay.dev`, operator documentation on
+`flintbay.io`; neither is an address for your self-hosted instance.
+
 ## Discover and validate
 
 Call `list_widget_catalogue(compact=true, include_dependents=false)` to get workspace
@@ -18,9 +25,8 @@ for the exact installed manifest and examples. Both require workspace `page:view
 These catalogue tools require a release that includes the widget SDK; older images may
 not provide them.
 
-The [WButton manifest](examples/wbutton-manifest-v1.json) is an exact copy of core
-`contracts/widget/examples/wbutton-manifest-v1.json`. The
-[instance](examples/wbutton-instance-v1.json) mirrors the core validation test fixture.
+The [WButton manifest](examples/wbutton-manifest-v1.json) and
+[instance](examples/wbutton-instance-v1.json) are validation examples.
 Pass the loaded JSON objects to:
 
 ```text
@@ -35,15 +41,18 @@ Expect a widget object with an ID and component `WButton`.
 
 ## Template composition
 
-The [Climate template](examples/climate-template-v1.json) mirrors core
-`contracts/widget/examples/climate-template-v1.json`: SDK `^1.2.0`, a safe HTML/SVG
-template, ports and sample values. Call `validate_widget_package(kind="declarative",
+The [Climate template](examples/climate-template-v1.json) uses SDK `^1.2.0`, a safe HTML/SVG
+template, ports and sample values. The corresponding host SDK is 1.2.0; this is a
+compatibility version, not an npm install command. Call `validate_widget_package(kind="declarative",
 document=<Climate template object>)`. Expected: structural/lexical validation succeeds
 with `cel_compiled: false`; **preview in the browser** to compile CEL, since the server
 does not compile it. Preview should show 22.0 °C, 49%, and the online indicator for the
 provided sample. Installation is a write: after approval, get the current catalogue
 generation and call `install_widget_package(manifest=<Climate template object>,
 expected_generation=<generation>)`. On 409 refresh the catalogue; do not blindly retry.
+From this release, the dashboard preset includes `widget_catalogue:manage`;
+keys created before the upgrade retain their stored scopes, even after rotation.
+Create a new key to acquire the permission. The owner's workspace role also limits access.
 Templates are data, not author JavaScript; no images or external URLs. Check client and
 server release support first. The independently exercised [WKlimat 1.0.1](examples/wklimat-template-v1.0.1.json)
 is another template with temperature, humidity and status ports; validate it with the
@@ -76,7 +85,9 @@ not use them in later writes. If rendering succeeds, each size's `screenshot.bas
 contains a PNG; inspect it for clipping, not just geometry diagnostics. A
 `rendered: false` result is geometry only, not a visual check. Preview viewports are
 1200×800, 800×480 and 390×844, independently of the screen's design size; check each.
-The `data_source: "sample"` values are examples, not live device readings.
+The `data_source: "sample"` values are examples, not live device readings. The optional
+renderer is not included in the standard public Compose setup; without a configured
+renderer, preview remains geometry-only. See [upgrading](../upgrading.md#optional-page-renderer).
 
 ## Bind a built-in gauge
 
@@ -89,6 +100,8 @@ apply an appliable plan, after approval, with `connect_widget_port` and the same
 Expected: created IDs and activation `active` or `degraded`; `degraded` means saved but
 not yet active. Repeating the identical call is idempotent. No sample, missing path or
 type mismatch is not success: inspect the endpoint and fix the plan first.
+On releases with model consent, values are withheld until a workspace administrator
+enables sharing; a withheld sample is not evidence that the device sent no data.
 Payload field listings use JSON pointers such as `/temperature`; `payload_path` uses
 dot notation, e.g. `temperature` (or `sensor.temperature` for a nested field), not
 `/temperature`. One binding group per port is normal for the default connection flow.

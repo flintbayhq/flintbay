@@ -13,11 +13,23 @@ No environment file is needed for local use. Open http://localhost:19580, sign i
 access use HTTPS and set `FLINTBAY_PUBLIC_URL` to the external origin. MCP is enabled by
 default at `/mcp`; see [environment](../environment.md) and [reverse proxy](../reverse-proxy.md).
 
+The `latest` tag moves. At the time of this guide's check it resolved to 0.1.12;
+the newer widget catalogue, templates, page preview and 53-tool MCP surface require
+a later release containing those features. Check the image's release notes and the
+client's tool list; do not assume an older image provides the examples below. For
+production, [pin a release and back up before upgrading](../upgrading.md).
+
 Use **Create** and **Submit** to create a workspace, then a screen and a page. Open the
 menu and choose **Administration → API Keys → Create Key**. Choose a
 name, expiry and the least-privileged preset (read-only for inspection, dashboard for
-building); copy the key once. Its owner's workspace role also limits access. Leave
+building pages). From this release, the dashboard preset includes
+`widget_catalogue:manage`. Keys created before the upgrade keep their stored scopes;
+rotation preserves those scopes too. Create a new key to acquire the permission.
+Copy the key once. Its owner's workspace role also limits access. Leave
 `allow_destructive` off unless needed. See [API keys](../api-keys.md).
+On releases that support workspace-scoped keys, select a workspace to restrict the
+key further. Workspace administrators must explicitly enable sharing observations
+with external models before an agent can see those values; see [data boundaries](../upgrading.md#mcp-data-boundaries).
 
 Replace `<YOUR_MCP_KEY>` locally, not in a committed file. Use the actual HTTPS URL
 for a remote deployment. Treat client config and command history as sensitive.
@@ -43,21 +55,23 @@ claude mcp add --transport http flintbay http://localhost:19580/mcp \
 {"servers":{"flintbay":{"type":"http","url":"http://localhost:19580/mcp","headers":{"Authorization":"Bearer <YOUR_MCP_KEY>"}}}}
 ```
 
-**OpenCode** (`opencode.json`):
+**OpenCode v2** (`opencode.json`):
 
 ```json
-{"mcp":{"flintbay":{"type":"remote","url":"http://localhost:19580/mcp","enabled":true,"headers":{"Authorization":"Bearer <YOUR_MCP_KEY>"}}}}
+{"mcp":{"servers":{"flintbay":{"type":"remote","url":"http://localhost:19580/mcp","headers":{"Authorization":"Bearer <YOUR_MCP_KEY>"}}}}}
 ```
 
 **Claude Desktop** (local `claude_desktop_config.json`, using Node and the
 third-party `mcp-remote` bridge):
 
 ```json
-{"mcpServers":{"flintbay":{"command":"npx","args":["mcp-remote","http://localhost:19580/mcp","--header","Authorization:Bearer <YOUR_MCP_KEY>"]}}}
+{"mcpServers":{"flintbay":{"command":"npx","args":["mcp-remote@0.19.1","http://localhost:19580/mcp","--header","Authorization:Bearer <YOUR_MCP_KEY>"]}}}
 ```
 
 Restart or reconnect the client. These are client configurations, not a Flintbay npx
-package. The bridge is third-party code; review and pin its version if used.
+package. The bridge is third-party code; review it before use. Version 0.19.1 is
+an example pin, not an endorsement or an automatic update. Its header argument can
+expose the key to local process inspection; protect the client configuration and host.
 
 ## Check and revoke
 
