@@ -21,6 +21,17 @@ For example, after an Endpoint observes `{"temperature": 23.5}`, connect its `te
 a Gauge's `value` port. Advanced editors remain available when you need to control grouping,
 payload paths, transforms, triggers, delivery policy, history, or acknowledgement.
 
+The grid icon beside an Endpoint counts distinct widgets on the current page, including attached
+media. A widget that uses three fields counts once. The count is hidden when the inventory is
+unavailable. When you create an Endpoint, a warning names an existing Endpoint on the same Source
+with the same direction, address and settings. You can still save a separate Endpoint.
+
+In the advanced Mapping editor, follow the arrows to see where a value goes. For incoming data the
+group transform runs first, followed by the field path and the port transform. The preview uses the
+last observed payload. For example, scaling `temperature` by 10 shows `23.5 → 235`. For outgoing
+data the per-port preview uses the widget value, before the group assembles its full command. No
+command is sent. Stateful filters start with fresh state for each preview.
+
 ## Automatic discovery
 
 In **Connection Studio → Data**, expand a configured source. With permission to read its data,
@@ -211,7 +222,7 @@ Choose **when** a command fires. Each required port must first have a value.
 |---------|----------|
 | **any_change** | Fire when any mapped port changes (default) |
 | **all_change** | Fire only when all mapped ports have new values |
-| **debounce_all** | Collect changes in a window starting at the first change (`debounce_ms`) |
+| **debounce_all** | Send the latest values after `debounce_ms` of silence. Each change restarts the timer. |
 | **on_ports** | Fire only when specific named ports change |
 
 ### Policies
@@ -219,7 +230,7 @@ Choose **when** a command fires. Each required port must first have a value.
 | Policy | Effect |
 |--------|--------|
 | **throttle** | Limit send rate (e.g., max 10 msgs/sec for joystick) |
-| **send_on_change** | Only send if value actually changed |
+| **send_on_change** | Suppress repeated state payloads. After a failed send you can explicitly retry the same value. Discrete events bypass this check. |
 
 ### Payload Building
 
