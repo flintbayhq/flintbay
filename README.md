@@ -20,7 +20,7 @@ Flintbay packages that reusable layer:
 - **Runs beside the machine** — AMD64 and ARM64 images for servers, laptops, Jetson, and Raspberry Pi
 - **4 protocol connectors** — REST, MQTT, WebSocket, and ROS 2 behind the same widget binding model
 - **[Shared subscriptions](docs/bindings.md#shared-subscriptions-and-request-deduplication)** — feed a gauge, a chart and a status panel from one endpoint with a single polling loop or subscription
-- **Visual control-station builder** — arrange 42 reusable widgets for a laptop, tablet, phone, or built-in display
+- **Visual control-station builder** — arrange 43 reusable widgets for a laptop, tablet, phone, or built-in display
 - **Command feedback** — fire-and-forget, transport ACK, or execution confirmation by matching reported state
 - **Application plumbing included** — authentication, sessions, workspace RBAC, rate limits, audit logs, reconnect behavior, and persisted layouts
 - **AI-assisted configuration (MCP)** — tools for creating sources, endpoints, widgets, and bindings from supported AI clients
@@ -526,7 +526,7 @@ Change language in the sidebar → your name (bottom of the sidebar) → **User 
 
 - [Feature guide](docs/features.md) — endpoint discovery, shared reads, grouped commands, live video, access control and the Widget SDK
 - [Getting Started](docs/getting-started.md) — zero to a first live value through Connection Studio
-- [Widget Catalog](docs/widgets.md) — all 42 widget types and their ports
+- [Widget Catalog](docs/widgets.md) — all 43 widget types and their ports
 - [Bindings](docs/bindings.md) — field-to-port connections, advanced Groups/Mappings, transforms, history, triggers, policies, and ACK behavior
 - [Data Transforms](docs/transforms.md) — the 13 transforms, with recipes
 

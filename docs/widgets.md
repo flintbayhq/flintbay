@@ -1,6 +1,6 @@
 # Widget Catalog
 
-Flintbay includes 42 built-in widget types across 6 categories. Use [Connection Studio](bindings.md)
+Flintbay includes 43 built-in widget types across 6 categories. Use [Connection Studio](bindings.md)
 to link their **ports** to endpoints. For a custom display, see [Widget SDK](#widget-sdk).
 
 ## Port Directions
@@ -49,6 +49,7 @@ Widgets that show data from your devices.
 | **WProgressBar** | Progress bar (or indeterminate) | `value` (in, 0-100) |
 | **WIndicator** | Status light (on/off/blink) | `active` (in), `color`, `blink`, `label` |
 | **WSemaphore** | Traffic light with N sections | `active_index` (in), `blink` |
+| **WSignalStrength** | Cellular bars, Wi-Fi arcs or segments. Choose percent, RSSI (−100 to −30 dBm) or a custom range. Thresholds use percent of the range. | `value` (in, number) |
 | **WCompass** | Heading/direction indicator | `heading` (in, 0-360) |
 | **WLevelTank** | Animated tank fill level | `level` (in, 0-100), `color` |
 | **WText** | Display text content | `text` (in) |
@@ -102,7 +103,7 @@ Widgets for visual structure.
 | Widget | Description | Key Ports |
 |--------|-------------|-----------|
 | **WPanel** | Frame that groups widgets, with an optional header | `title` (in) |
-| **WDivider** | Line: separator, arrow or connector — pipes, wires, buses | `active` (in) |
+| **WDivider** | Connector: separator, arrow, pipe, wire or bus | `active` (in), `value` (in, signed speed multiplier since 1.1.0) |
 | **WShape** | Closed shapes for diagrams | — |
 
 ## System Ports
