@@ -280,4 +280,4 @@ docker buildx imagetools inspect ghcr.io/flintbayhq/flintbay:0.1.11
 | "cannot be upgraded by this version" | The volume predates 2026-07-25. See [Volumes created before 2026-07-25](#volumes-created-before-2026-07-25) — do not restart, it will not help |
 | "relation does not exist" during migration | Restarting repeats the same failure. Check `docker logs flintbay` for the recorded schema version and compare against the section above |
 | Lost data after upgrade | You deleted the volume. Restore from backup if available |
-| Want to rollback | See [Rollback after 024–028](#rollback-after-02428); do not merely change the image tag |
+| Want to rollback | See [Rollback after 024–028](#rollback-after-024028); do not merely change the image tag |

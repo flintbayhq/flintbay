@@ -6,6 +6,8 @@ Put Flintbay on a Jetson, Raspberry Pi, laptop, or local server. Add live video,
 
 🌐 [Live Demo](https://demo.flintbay.io) · 🏠 [Website](https://flintbay.io) · 💬 [Discord](https://discord.gg/ptCvyXAAnV) · 📝 [Issues](https://github.com/flintbayhq/flintbay/issues)
 
+**[Explore Flintbay’s features](docs/features.md)** · [Connect your first sensor](docs/getting-started.md#connect-your-first-live-value) · [Run locally](#quick-start)
+
 ![Flintbay Demo](demo.gif)
 
 ## From Hardware to a Control Station
@@ -17,6 +19,7 @@ Flintbay packages that reusable layer:
 - **Control + media + telemetry** — joysticks, D-pads, buttons, live streams, gauges, charts, tables, and more in one operator view
 - **Runs beside the machine** — AMD64 and ARM64 images for servers, laptops, Jetson, and Raspberry Pi
 - **4 protocol connectors** — REST, MQTT, WebSocket, and ROS 2 behind the same widget binding model
+- **[Shared subscriptions](docs/bindings.md#shared-subscriptions-and-request-deduplication)** — feed a gauge, a chart and a status panel from one endpoint with a single polling loop or subscription
 - **Visual control-station builder** — arrange 42 reusable widgets for a laptop, tablet, phone, or built-in display
 - **Command feedback** — fire-and-forget, transport ACK, or execution confirmation by matching reported state
 - **Application plumbing included** — authentication, sessions, workspace RBAC, rate limits, audit logs, reconnect behavior, and persisted layouts
@@ -521,6 +524,7 @@ Change language in the sidebar → your name (bottom of the sidebar) → **User 
 
 **Start here**
 
+- [Feature guide](docs/features.md) — endpoint discovery, shared reads, grouped commands, live video, access control and the Widget SDK
 - [Getting Started](docs/getting-started.md) — zero to a first live value through Connection Studio
 - [Widget Catalog](docs/widgets.md) — all 42 widget types and their ports
 - [Bindings](docs/bindings.md) — field-to-port connections, advanced Groups/Mappings, transforms, history, triggers, policies, and ACK behavior

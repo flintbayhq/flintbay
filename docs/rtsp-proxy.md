@@ -1,9 +1,9 @@
 # RTSP Cameras
 
 To show an IP camera that speaks RTSP (or RTMP or SRT) in a **WStream** widget, register it as a
-**media Source** and attach one of its streams to the widget. The built-in media gateway pulls the
-camera once, for every viewer, and delivers WebRTC with an LL-HLS fallback. Latency is well under a
-second on the WebRTC path. See [Live video](environment.md#live-video) for the ports it needs.
+**media Source** and attach one of its streams to the widget. The built-in MediaMTX gateway shares
+one upstream camera feed across viewers and delivers WebRTC with an LL-HLS fallback. Latency depends
+on the camera, browser and network. See [Live video](environment.md#live-video) for the ports it needs.
 
 > **Typing `rtsp://…` straight into a WStream does not play.** The widget shows **Gateway required —
 > not yet available** instead. Since 0.1.0, a direct RTSP URL has to go through a media Source.
@@ -23,8 +23,9 @@ second on the WebRTC path. See [Live video](environment.md#live-video) for the p
 3. Save. Each stream of the Source appears as an endpoint.
 4. Open **Connection Studio**, select the WStream widget, and choose **Attach here** on the stream.
 
-Browser-playable URLs (HLS `…m3u8`, DASH `…mpd`, WHEP, MJPEG, `mp4`/`webm`) can still be typed
-straight into the widget. They play without the gateway.
+For a browser-playable stream such as HLS or WHEP, attach a compatible Media endpoint directly.
+Older widgets can retain a previously saved playback URL. For a new connection use the `stream`
+attachment; a payload field containing a URL cannot replace it.
 
 ## Requirements
 

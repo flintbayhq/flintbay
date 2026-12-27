@@ -139,6 +139,7 @@ Workspace
 
 ## Next Steps
 
+- [Feature Guide](./features.md) — discover endpoints, share readings, add live video and extend a dashboard
 - [MQTT + ESP32 Example](./examples/mqtt-temperature.md) — full hardware tutorial
 - [ROS 2 TurtleBot Control](./examples/ros2-turtlebot.md) — joystick + camera
 - [REST API Polling](./examples/rest-api-polling.md) — chart with live data
