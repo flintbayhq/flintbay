@@ -113,9 +113,20 @@ dot notation, e.g. `temperature` (or `sensor.temperature` for a nested field), n
 2. Call `check_connection_data` for the widget, port and endpoint with both the old and
    candidate paths. For example, `humidity` may report `path_not_found` while `hum_pct`
    reports `resolved`. Check `get_connection_logs` for `payload_path_miss` as corroboration.
-3. `update_binding_mapping` has no preview and is non-atomic and non-idempotent.
-   Check the proposed path with `check_connection_data` and, where relevant,
-   `preview_connection` (which previews a connection plan, **not** the mapping update).
-   Show the affected mappings and confirm with the user before updating each mapping.
-   Recheck the bindings and fresh payload afterwards; a saved mapping is not proof of
-   live rendering. For a new connection prefer `connect_widget_port`.
+3. On Flintbay 0.2.0, call `preview_binding_mapping_update(mapping_id=…, payload_path="hum_pct")`.
+   If the server lacks this tool, stop and check the installed version before editing.
+   Check the transformed sample for each target. Resolve `transform_failed` or
+   `type_not_accepted` before applying. Report unavailable samples as unverified.
+   `shared_group_confirmation_required` can occur even with just one mapping. Explain
+   which group and mappings are affected and obtain approval before repeating the
+   preview with `shared_group_confirmed=true`.
+4. Show the before/after values, resolve conflicts and confirm the final plan with the
+   user. A preview does not lock the mapping. Recheck its current settings before
+   applying; if they changed, start a fresh preview and confirm again. Pass the final
+   `intent` and `plan_fingerprint` unchanged to `update_binding_mapping` with a unique
+   `idempotency_key` (8–255 characters, e.g. a new UUID). Applying requires `endpoint:view`,
+   `binding:create`, `binding:update` and destructive access for API keys.
+5. After a timeout, use the same credentials and call `get_connection_result(operation_key=…)`
+   with the key from step 4. For a retry of the same operation, use exactly the same
+   arguments and key. Recheck the binding and verify that fresh data reaches the widget.
+   For a new connection use `connect_widget_port`.

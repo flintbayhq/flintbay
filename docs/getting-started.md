@@ -143,7 +143,7 @@ Workspace
 - [MQTT + ESP32 Example](./examples/mqtt-temperature.md) — full hardware tutorial
 - [ROS 2 TurtleBot Control](./examples/ros2-turtlebot.md) — joystick + camera
 - [REST API Polling](./examples/rest-api-polling.md) — chart with live data
-- [Widget Catalog](./widgets.md) — all 43 widget types
+- [Widget Catalog](./widgets.md) — all 44 widget types in 0.2.0
 - [Bindings](./bindings.md) — field-to-port connections and advanced delivery behavior
 - [Data Transforms](./transforms.md) — scale, map, filter incoming data
 - [Reverse Proxy Setup](./reverse-proxy.md) — HTTPS with Nginx/Caddy/Traefik

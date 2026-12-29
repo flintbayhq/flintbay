@@ -11,6 +11,19 @@ about the deployment is sent anywhere.
 Headings are the bare version, so the anchor for a version is its number without the dots:
 `#012` for 0.1.2.
 
+## 0.2.0
+
+- Build reusable widgets from declarative templates. [Import a Climate widget](docs/widgets.md#widget-sdk),
+  preview it, and connect its inputs in Connection Studio.
+- Monitor signal strength and inspect up to eight timed signals with the new
+  `WSignalStrength` and `WOscilloscope` widgets. The oscilloscope exports the visible window to CSV.
+- Use MCP to inspect a dashboard, preview a page plan and roll back changes. Visual previews
+  require the [optional renderer](docs/upgrading.md#optional-page-renderer).
+- **MCP client change:** Before editing an existing mapping, use `preview_binding_mapping_update`.
+  `update_binding_mapping` now takes the confirmed intent, plan fingerprint and an idempotency key.
+  See the [agent guide](docs/mcp/SKILL.md#troubleshoot-a-missing-value).
+- Before upgrading, [back up the installation and review the restore procedure](docs/upgrading.md).
+
 ## 0.1.12
 
 - Security: updated OpenTelemetry and web dependencies, including Vue I18n and DOMPurify.

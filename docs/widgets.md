@@ -1,6 +1,6 @@
 # Widget Catalog
 
-Flintbay includes 43 built-in widget types across 6 categories. Use [Connection Studio](bindings.md)
+Flintbay 0.2.0 includes 44 built-in widget types across 6 categories. Use [Connection Studio](bindings.md)
 to link their **ports** to endpoints. For a custom display, see [Widget SDK](#widget-sdk).
 
 ## Port Directions
@@ -65,6 +65,15 @@ Widgets for time-series and data visualization.
 | **WChart** | Real-time line chart | `value` (in), `label`, `clear` |
 | **WSparkline** | Compact mini-chart (no axes) | `value` (in), `clear` |
 | **WBarChart** | Bar/column chart | `values` (in, array), `labels`, `color` |
+| **WOscilloscope** | Compare 2–8 signals with independent scales, edge triggering, cursors and CSV export | `ch1`, `ch2`, `ch3`, `ch4`, `ch5`, `ch6`, `ch7`, `ch8` (in, numbers), `samples` (in, array) |
+
+For example, connect voltage to `ch1` and current to `ch2`. Increase **Number of channels**
+from its default of two before using `ch3` through `ch8`. For batches, bind `samples` to
+an array such as `[{"ts":1700000000000,"ch1":15.8,"ch2":2.4}]`. Each row needs at least
+one numeric channel and a nonnegative timestamp in milliseconds. Timestamps must increase
+per channel, even across batches. Fractional milliseconds are supported. Use epoch
+milliseconds when combining batches with individual readings. Each channel retains up to
+4,096 points. CSV export covers the displayed time window.
 
 ### 🎬 Media
 

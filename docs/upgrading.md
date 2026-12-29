@@ -1,17 +1,19 @@
 # Upgrading Flintbay
 
-Flintbay uses a single Docker image with an embedded database. Upgrades are simple: pull the new image and restart.
+Flintbay uses a single Docker image with an embedded database. Before upgrading from 0.1.12
+to 0.2.0, record the old image tag or digest, save a verified backup outside the data volume
+and review the [migration notes](#widget-and-mcp-release-migrations).
 
 ## Standard Upgrade
 
-```bash
-# 1. Create a backup (recommended)
-docker exec flintbay /usr/local/bin/backup.sh
+Complete [Backup Before Upgrade](#backup-before-upgrade) first. If you pinned the image
+in Compose, select the published target version before pulling.
 
-# 2. Pull the latest image
+```bash
+# Pull the configured image
 docker compose pull
 
-# 3. Restart with the new image
+# Restart with the new image
 docker compose up -d
 ```
 
@@ -44,11 +46,17 @@ additional limitation. See
 
 ### Widget and MCP release migrations
 
-When upgrading to a release containing migrations 024–028, startup adds responsive
-screen/widget layout settings (024), optional API-key workspace restriction (025),
-workspace consent for external models (026), and page-change receipts and undo
-snapshots (027), and the `widget_catalogue:manage` permission for `admin` and `editor`
-roles (028). The new `dashboard` and `full` presets include that permission. Existing
+Upgrading from 0.1.12 to 0.2.0 runs migrations 021–030 at startup:
+
+- **021–023:** Store versioned widget packages, pin recognized legacy widgets to their
+  built-in versions and track package selection and palette visibility per workspace.
+- **024–027:** Add responsive layouts, optional workspace restrictions on API keys,
+  workspace consent for external models, and page-change receipts and undo snapshots.
+- **028:** Grant `widget_catalogue:manage` to the `admin` and `editor` roles.
+- **029–030:** Record the session limit behind a forced sign-out and store appearance
+  overrides for workspaces, screens, pages and widgets.
+
+The new `dashboard` and `full` presets include `widget_catalogue:manage`. Existing
 keys that already had `workspace:update` (for example older `full` keys) receive it
 automatically, so they keep catalogue access. Other existing keys, such as older
 `dashboard` keys, keep their stored scopes, including after rotation: create a new key
@@ -76,7 +84,7 @@ separate renderer; it is not part of the standard public Compose file or main im
 Do not expose its port publicly. A compatible renderer artifact and deployment recipe
 must be supplied by a release before enabling it; do not assume one is published.
 
-### Rollback after 024–028
+### Rollback after upgrading to 0.2.0
 
 **Changing only the image tag is not a database rollback.** Stop all writers and retain
 the current data and an off-volume backup. The safest path is to restore the verified
@@ -86,8 +94,8 @@ application against the upgraded database. Changes made since that backup will b
 destructive and must not run concurrently with application writers; see
 [Restore from Backup](#restore-from-backup). Back up external PostgreSQL separately.
 
-An empty disposable database was successfully downgraded from 027 to 023 and upgraded
-again; this does **not** prove a populated database can be downgraded without loss.
+Schema downgrades can stop when appearance overrides, hidden packages, workspace catalogue
+selections, available versions or widget references to newer packages would be lost.
 Downgrade 028 removes the catalogue permission, its role grants and the scope from stored keys. Downgrade 024
 refuses responsive/non-default layouts or off-grid widget geometry.
 Downgrade 025 revokes workspace-restricted keys rather than widening their access;
@@ -187,7 +195,20 @@ docker exec flintbay /usr/local/bin/backup.sh
 docker exec flintbay ls -la /var/lib/flintbay/backups/
 ```
 
-Backups are auto-pruned after 7 days.
+Copy the new PostgreSQL dump to a protected location outside the data volume. Replace
+the timestamp below with the actual filename from the listing. These commands assume
+the default container name and a local Bash shell.
+
+```bash
+dump=pg_YYYYMMDD_HHMMSS.sql.gz
+mkdir -p -m 700 "$HOME/flintbay-backups"
+docker cp "flintbay:/var/lib/flintbay/backups/$dump" "$HOME/flintbay-backups/$dump"
+gzip -t "$HOME/flintbay-backups/$dump"
+```
+
+Stop if any command fails. `gzip -t` checks compression integrity only. Verify the dump
+by restoring it into an isolated test database before upgrading. The backup script prunes
+old backups in the volume after 7 days.
 
 ## Restore from Backup
 
@@ -280,4 +301,4 @@ docker buildx imagetools inspect ghcr.io/flintbayhq/flintbay:0.1.11
 | "cannot be upgraded by this version" | The volume predates 2026-07-25. See [Volumes created before 2026-07-25](#volumes-created-before-2026-07-25) — do not restart, it will not help |
 | "relation does not exist" during migration | Restarting repeats the same failure. Check `docker logs flintbay` for the recorded schema version and compare against the section above |
 | Lost data after upgrade | You deleted the volume. Restore from backup if available |
-| Want to rollback | See [Rollback after 024–028](#rollback-after-024028); do not merely change the image tag |
+| Want to roll back | See [Rollback after upgrading to 0.2.0](#rollback-after-upgrading-to-020); do not merely change the image tag |
