@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "name": "WBenchPulse",
+  "version": "1.0.0",
+  "sdkRange": "^1.2.0",
+  "meta": {
+    "title": "Bench pulse",
+    "category": "display",
+    "icon": "sensors",
+    "description": "Bench temperature and relative humidity"
+  },
+  "size": {
+    "min": {
+      "w": 180,
+      "h": 130
+    },
+    "default": {
+      "w": 300,
+      "h": 170
+    }
+  },
+  "layer": {
+    "z": 5,
+    "static": false
+  },
+  "interaction": {
+    "draggable": true,
+    "resizable": true,
+    "lock_aspect_ratio": false
+  },
+  "render": {
+    "chrome": "standard",
+    "preview": "live"
+  },
+  "ports": {
+    "in": {
+      "temp": {
+        "direction": "in",
+        "semantic": "state",
+        "value_type": "number",
+        "ack": "none",
+        "description": "Air temperature in Celsius"
+      },
+      "humidity": {
+        "direction": "in",
+        "semantic": "state",
+        "value_type": "number",
+        "ack": "none",
+        "description": "Relative humidity in percent"
+      }
+    },
+    "out": {}
+  },
+  "systemStates": {
+    "error": {
+      "direction": "in",
+      "value_type": "json",
+      "semantic": "state",
+      "ack": "none",
+      "description": "Error"
+    }
+  },
+  "params": {
+    "bench": {
+      "properties": {
+        "label": {
+          "type": "string",
+          "default": "Lab bench",
+          "maxLength": 36
+        }
+      }
+    }
+  },
+  "editor": {
+    "fields": [
+      {
+        "target": "instance.name",
+        "component": "FInputText",
+        "validation": "name"
+      },
+      {
+        "target": "params.bench.label",
+        "component": "FInputText"
+      },
+      {
+        "target": "instance.description",
+        "component": "FTextarea",
+        "advanced": true
+      }
+    ]
+  },
+  "style": {
+    "properties": {}
+  },
+  "examples": [
+    {
+      "title": "Bench A",
+      "ports": {
+        "temp": 23.5,
+        "humidity": 49
+      }
+    }
+  ],
+  "assets": [],
+  "permissions": [],
+  "events": {},
+  "composition": {
+    "type": "template",
+    "templateSyntax": 1,
+    "html": "<section>\n <header>{{ params.bench.label }}</header>\n <div><span>Air</span><strong>{{ ports.temp != null ? fixed(ports.temp, 1) + ' °C' : '—' }}</strong></div>\n <div><span>Humidity</span><strong>{{ ports.humidity != null ? string(round(ports.humidity)) + '%' : '—' }}</strong></div>\n</section>",
+    "css": ":host { display: block; color: var(--fb-content-primary); }\nsection { padding: 10px; }\nheader { font-size: 15px; font-weight: 600; color: var(--fb-content-secondary); }\ndiv { display: flex; justify-content: space-between; align-items: center; padding: 6px 0; }\nstrong { color: var(--fb-interactive); font-size: 22px; }"
+  }
+}

@@ -18,6 +18,10 @@ The developer surface belongs on `flintbay.dev`, operator documentation on
 
 ## Discover and validate
 
+Prefer an existing screen and page identified by ID. In 0.2.0 `create_screen` and
+`create_page` leave the user's default alone unless you explicitly pass `is_default=true`.
+`create_workspace` also sets the new workspace as the user's default. Ask before doing so.
+
 Call `list_widget_catalogue(compact=true, include_dependents=false)` to get workspace
 type status, versions, metadata and port names, directions and types without full
 manifests. Call `get_widget_type_info(widget_type="WButton", version="1.0.0")`
@@ -40,6 +44,11 @@ widget_type="WButton", name="start", x=10, y=10, param_json={"button":{"label":"
 Expect a widget object with an ID and component `WButton`.
 
 ## Template composition
+
+Start with `get_widget_authoring_guide(include_starter=true)` for the installed host's
+template syntax, styles and starter manifest. Try the [Bench pulse walkthrough](../custom-widget.md)
+for a new type with two numeric ports. Check unsupported CSS at the reported line and column;
+an empty `allowed_values` list does not imply unrestricted CSS.
 
 The [Climate template](examples/climate-template-v1.json) uses SDK `^1.2.0`, a safe HTML/SVG
 template, ports and sample values. The corresponding host SDK is 1.2.0; this is a
@@ -67,6 +76,10 @@ with the current generation and user confirmation. A not-yet-installed version c
 be previewed this way. Instance overrides remain separate from the package.
 
 ## Preview a page
+
+Install the custom type with permission before referring to it in `preview_page`.
+For a visual check before installation, use **Widget catalogue → Import widget** in the
+browser. An uninstalled type is unavailable to the page planner.
 
 `preview_page` accepts a list of `{op, widget?, fields}` changes. For example, using
 IDs from the current page:

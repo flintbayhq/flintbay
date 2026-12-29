@@ -13,6 +13,11 @@ Headings are the bare version, so the anchor for a version is its number without
 
 ## 0.2.0
 
+- Adding a widget by clicking the palette now looks for a free position. The editor preserves
+  group membership when saving parameters. Create a widget from a starter or import a file
+  through separate actions in the catalogue.
+- **MCP client change:** `create_screen` preserves the existing default screen. Pass
+  `is_default=true` to make a new screen the default for the user.
 - Build reusable widgets from declarative templates. [Import a Climate widget](docs/widgets.md#widget-sdk),
   preview it, and connect its inputs in Connection Studio.
 - Monitor signal strength and inspect up to eight timed signals with the new

@@ -24,6 +24,7 @@ Flintbay packages that reusable layer:
 - **Command feedback** — fire-and-forget, transport ACK, or execution confirmation by matching reported state
 - **Application plumbing included** — authentication, sessions, workspace RBAC, rate limits, audit logs, reconnect behavior, and persisted layouts
 - **AI-assisted configuration (MCP)** — tools for creating sources, endpoints, widgets, and bindings from supported AI clients
+- **Custom widgets in 0.2.0** — [create a telemetry card](docs/custom-widget.md) from a JSON template or [customize a starter](docs/widgets.md#create-a-widget-from-a-template) in the browser
 - **Local-first** — no cloud service, subscription, or telemetry required
 
 ## What You Can Build
@@ -370,7 +371,9 @@ For setup, client configurations, permission checks and revocation see the
 
 **1. Generate an API key**
 
-Sidebar → **Administration** → **API Keys** → **Create Key**. Pick a scope (`Dashboard Management` is a good default) and copy the key. It's shown only once.
+Sidebar → **Administration** → **API Keys** → **Create Key**. Select one workspace and an expiry.
+Use read-only access to inspect it or **Dashboard Management** to build pages. Copy the key once
+and keep it in your client configuration. Leave destructive actions off for the first dashboard.
 
 **2. Paste the config**
 
@@ -416,9 +419,11 @@ For Claude Desktop using the third-party [`mcp-remote`](https://www.npmjs.com/pa
 
 **3. Ask**
 
-> *"Create a temperature gauge bound to my MQTT topic `sensors/temp` on broker `mqtt://192.168.1.100`."*
+> In my test workspace, find the MQTT topic `sensors/temp`. Inspect the observed fields,
+> propose a Gauge and preview its connection. Ask before saving. Do not send device commands.
 
-The AI handles widget creation, source setup, and bindings automatically.
+Verify a new message in the browser. For a custom display, follow the
+[two-port widget walkthrough](docs/custom-widget.md). The public demo has MCP disabled.
 
 MCP tools cover workspaces, widgets, sources/endpoints, bindings, payload discovery, and monitoring.
 

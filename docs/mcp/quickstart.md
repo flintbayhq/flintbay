@@ -13,13 +13,13 @@ No environment file is needed for local use. Open http://localhost:19580, sign i
 access use HTTPS and set `FLINTBAY_PUBLIC_URL` to the external origin. MCP is enabled by
 default at `/mcp`; see [environment](../environment.md) and [reverse proxy](../reverse-proxy.md).
 
-The `latest` tag moves. At the time of this guide's check it resolved to 0.1.12;
-the newer widget catalogue, templates, page preview and 53-tool MCP surface require
-a later release containing those features. Check the image's release notes and the
-client's tool list; do not assume an older image provides the examples below. For
+The `latest` tag moves. These examples target Flintbay **0.2.0** (67 tools in the
+local release candidate). The 0.1.12 image lacks the new catalogue, templates and
+page preview. Check the image's release notes and look for `get_widget_authoring_guide`,
+`list_widget_catalogue` and `preview_page` in the client's tool list. For
 production, [pin a release and back up before upgrading](../upgrading.md).
 
-Use **Create** and **Submit** to create a workspace, then a screen and a page. Open the
+Use **Create** on each empty screen to create a workspace, then a screen and a page. Open the
 menu and choose **Administration → API Keys → Create Key**. Choose a
 name, expiry and the least-privileged preset (read-only for inspection, dashboard for
 building pages). From this release, the dashboard preset includes
@@ -90,5 +90,21 @@ authentication for up to 60 seconds: tool listing, local workspace selection or 
 metadata can still work within that window, but protected API calls fail. Once the cache
 expires the transport itself rejects the key. Reconnect with a new key if needed.
 
-For agent examples see [SKILL.md](SKILL.md).
+## First task for an assistant
+
+After the [MQTT tutorial](../getting-started.md), replace the names below if needed:
+
+> In `my-lab`, inspect `Monitoring → Sensors`. Find the Gauge and tell me which
+> endpoint and payload path feed it. Report any missing permissions or withheld
+> values. Do not change anything or send commands.
+
+For a first write, use a disposable workspace and a workspace-scoped dashboard key:
+
+> Design a temperature and humidity card for my test page. Follow the
+> [widget guide](SKILL.md) and use the installed host's authoring guide. Show
+> the manifest, validation results, sample values and planned location. Wait for
+> approval before installing or changing the page. Leave my default screen alone.
+
+Check the [worked template example](../custom-widget.md) against the result.
+Provide the guide files to clients that cannot follow links. Keep the key in the client configuration.
 For the separate Docker-launcher question see the [npx evaluation](npx-evaluation.md).

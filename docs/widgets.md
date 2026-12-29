@@ -172,15 +172,36 @@ The workspace catalogue and template import are features of builds newer than 0.
 the Widget SDK. Check your [release notes](../CHANGELOG.md). You need permission to manage the
 workspace catalogue to install a widget.
 
+### Import a widget
+
 1. Download the [Climate template](mcp/examples/climate-template-v1.json) as a raw JSON file.
 2. Open **Add widget → Widget catalogue → Import widget** and select the file.
 3. Selecting a file starts validation automatically. If you pasted the JSON instead, choose
    **Validate and preview**. Look for **22.0 °C**, **49%** and the online indicator.
    You can cancel here without installing anything.
-4. Choose **Install**, add **Climate** to a page and connect `temperature`, `humidity` and `status`
-   in Connection Studio. Review dependent pages before changing versions.
+4. Choose **Install**. When you see **Installed**, choose **Add Widget** to place Climate on the
+   current page. Double-click or double-tap it to change **Parameters → Core → Label** and choose
+   **Update**. Check **Bindings** to see the three inputs.
+5. In Connection Studio, connect the numeric `temperature` and `humidity` inputs and the boolean
+   `status` input. For the [MQTT tutorial](getting-started.md#connect-your-first-live-value), publish
+   `{"temp":23.5,"humidity":49,"status":true}` on the same topic. Map `temp` to `temperature` and
+   the other fields by name. Publish again to see the live values.
 
-The catalogue accepts declarative `.fbwidget` or `.json` files without scripts or bundled assets.
+### Create a widget from a template
+
+1. In the editor, open **Add Widget → Widget catalogue → Create widget**. Select **Stat card**.
+2. Choose **Customize**. Use `WLabHumidity` for **Type**, `Lab humidity` for **Title**,
+   `Humidity` for **Label** and `%` for **Unit**. Keep version `1.0.0` for this new type.
+3. Choose **Validate and preview**. Choose **Export** to save a portable copy, or **Install → Add
+   Widget** to use it here. Expand the tutorial Endpoint and publish `{"temp":23.5,"humidity":49}`
+   on its topic. Refresh the preview if necessary. Connect `humidity` to `value` in Connection Studio.
+
+An installed type and version identify immutable content. To change the package, use a new
+`version` for the same type or a new `name` for an independent copy. Validate again and review
+dependent pages before switching versions. You can change an individual widget's label in the
+page editor without publishing a package version.
+
+The catalogue accepts declarative `.fbwidget` or `.json` files up to 1 MiB without scripts or bundled assets.
 The [template guide](mcp/SKILL.md#template-composition) explains the host compatibility range
 (`sdkRange`) and validation through MCP. The experimental Vue SDK is a separate local development
 tool for trusted source code. The catalogue cannot run a Vue component or npm package.
