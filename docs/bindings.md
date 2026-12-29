@@ -21,6 +21,38 @@ For example, after an Endpoint observes `{"temperature": 23.5}`, connect its `te
 a Gauge's `value` port. Advanced editors remain available when you need to control grouping,
 payload paths, transforms, triggers, delivery policy, history, or acknowledgement.
 
+The grid icon beside an Endpoint counts distinct widgets on the current page, including attached
+media. A widget that uses three fields counts once. The count is hidden when the inventory is
+unavailable. When you create an Endpoint, a warning names an existing Endpoint on the same Source
+with the same direction, address and settings. You can still save a separate Endpoint.
+
+In the advanced Mapping editor, follow the arrows to see where a value goes. For incoming data the
+group transform runs first, followed by the field path and the port transform. The preview uses the
+last observed payload. For example, scaling `temperature` by 10 shows `23.5 → 235`. For outgoing
+data the per-port preview uses the widget value, before the group assembles its full command. No
+command is sent. Stateful filters start with fresh state for each preview.
+
+## Automatic discovery
+
+In **Connection Studio → Data**, expand a configured source. With permission to read its data,
+you can see saved endpoints and, where supported, **Offered** resources. Expanding a source can
+contact that system. Discovery only looks at the selected source; it does not scan your network.
+
+| Source | Where suggestions come from |
+|---|---|
+| REST | Operations in the server’s OpenAPI document |
+| MQTT | Topics observed during a short subscription, subject to broker permissions and configured filters |
+| ROS 2 | Topic and service information available through `rosapi` on the bridge |
+| WebSocket | An AsyncAPI document or identifiable messages observed on the socket |
+| Media | Configured stream metadata and available gateway information |
+
+Review an offer and choose **Save … as an endpoint** to keep it. Then expand the saved endpoint
+to pick a field. Discovery finds resources; the payload preview shows the data inside one resource.
+
+If a topic is missing, check that the device is publishing while you use **Look again**.
+A quiet broker, missing API description, restricted permissions or disabled discovery can leave
+the list incomplete. You can always add an endpoint manually if you have edit access.
+
 ## Architecture
 
 ```
@@ -112,7 +144,7 @@ chart widgets.
   "response_path": "data"
 }
 ```
-- `poll_interval_ms`: How often to poll (100–3600000 ms)
+- `poll_interval_ms`: Configured time between polls (20–3600000 ms in the API)
 - `response_path`: Extract nested data from HTTP response before processing
 
 **MQTT endpoints:**
@@ -140,6 +172,20 @@ chart widgets.
 }
 ```
 
+## Shared subscriptions and request deduplication
+
+Reuse an existing endpoint when adding a widget. In one API worker, the binding groups that read
+that endpoint share one connector subscription. For REST, this means one polling loop. For MQTT,
+WebSocket and ROS 2, each incoming message goes to the groups that use it.
+
+In the [weather example](examples/rest-api-polling.md), four widgets use two fields of one response.
+With a 60-second interval, expect about one scheduled GET per minute in the API’s access log.
+Opening another dashboard does not create another poller. Removing one binding leaves the others live.
+
+Sharing is keyed by **endpoint ID**. Two endpoints with the same URL still poll separately.
+Manual reads and retries can add requests. A steady reading can arrive on every poll. Outgoing
+commands have their own [policies](#policies); repeated clicks can send separate commands.
+
 ## Demand-Aware Activity
 
 Flintbay reduces connector work when no browser is using an Endpoint, but idle behavior depends on
@@ -148,9 +194,10 @@ the protocol and deployment configuration:
 - **REST** continues polling. With no UI subscriber, its configured interval is clamped to the
   background minimum rather than stopped. The product default minimum is 1000 ms; the public
   all-in-one image's default `edge` profile uses a 5000 ms floor.
-- **MQTT, WebSocket, and ROS 2** background subscriptions are configuration-dependent. With their
-  background setting `off`, they suspend at zero demand and resume when a browser needs them; with
-  it `on`, they stay subscribed. The `edge` profile uses `off`, while `balanced` uses `on`.
+- **MQTT, WebSocket, and ROS 2** stay subscribed for enabled inbound widget mappings and for
+  telemetry needed to confirm commands, even with all browser tabs closed. For subscriptions
+  with no persistent demand, `off` suspends them when the last viewer leaves and resumes them
+  when a viewer returns. `on` keeps them open. `edge` uses `off`; `balanced` uses `on`.
 - An Endpoint with `history_size > 0` stays active at its configured rate in either profile so it can
   collect time-series backfill.
 
@@ -169,13 +216,13 @@ For `out` and `bidir` bindings, widget events are sent to the Endpoint.
 
 ### Trigger Modes
 
-Control **when** a command fires:
+Choose **when** a command fires. Each required port must first have a value.
 
 | Trigger | Behavior |
 |---------|----------|
 | **any_change** | Fire when any mapped port changes (default) |
 | **all_change** | Fire only when all mapped ports have new values |
-| **debounce_all** | Wait for all ports, then debounce before firing |
+| **debounce_all** | Send the latest values after `debounce_ms` of silence. Each change restarts the timer. |
 | **on_ports** | Fire only when specific named ports change |
 
 ### Policies
@@ -183,7 +230,7 @@ Control **when** a command fires:
 | Policy | Effect |
 |--------|--------|
 | **throttle** | Limit send rate (e.g., max 10 msgs/sec for joystick) |
-| **send_on_change** | Only send if value actually changed |
+| **send_on_change** | Suppress repeated state payloads. After a failed send you can explicitly retry the same value. Discrete events bypass this check. |
 
 ### Payload Building
 

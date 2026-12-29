@@ -199,9 +199,10 @@ previous always-on connector behavior and raises pool/concurrency limits.
 | `FLINTBAY_REALTIME_BROADCAST_CONCURRENCY` | `8` | `16` |
 | `FLINTBAY_WS_MAX_QUEUE` | `8` | `32` |
 
-With zero UI demand, `edge` suspends MQTT/WebSocket/ROS 2 subscriptions and
-clamps REST polling. `on` keeps a protocol active at zero demand. Endpoints with
-`history_size > 0` remain active in either profile to collect chart history.
+When the last viewer leaves, `edge` slows fast REST polls and suspends MQTT/WebSocket/ROS 2
+subscriptions without persistent demand. Enabled inbound mappings and command confirmation
+can keep push subscriptions open. Endpoints with `history_size > 0` stay active in either
+profile. See [Demand-aware activity](bindings.md#demand-aware-activity).
 
 `FLINTBAY_BINDING_STATE_BACKEND=redis` can share throttle/debounce state, but it does
 not distribute connector caches or runtime CRUD reloads. Keep

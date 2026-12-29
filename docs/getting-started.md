@@ -21,8 +21,9 @@ Create a `docker-compose.yml`:
 services:
   flintbay:
     image: ghcr.io/flintbayhq/flintbay:latest
+    container_name: flintbay
     ports:
-      - "19580:19580"        # web UI, API, MCP
+      - "127.0.0.1:19580:19580"  # local web UI, API, MCP
       - "8189:8189/udp"      # live video (WebRTC)
       - "8189:8189/tcp"      # live video on UDP-blocked networks
     volumes:
@@ -35,8 +36,9 @@ volumes:
   flintbay_data:
 ```
 
-For remote HTTPS access, replace `FLINTBAY_PUBLIC_URL` with the exact external
-origin. The tag is one multi-architecture image, so amd64 and arm64 hosts —
+This example keeps the web port on the host's loopback interface. For remote HTTPS access,
+use a [reverse proxy](reverse-proxy.md) that can reach the service and set `FLINTBAY_PUBLIC_URL`
+to the exact external origin. The tag is one multi-architecture image, so amd64 and arm64 hosts —
 including Jetson and Raspberry Pi — pull the same reference and Docker selects
 the matching variant.
 
@@ -62,8 +64,13 @@ Open **http://localhost:19580** — done.
 | Username | `admin` |
 | Password | `admin` |
 
-⚠️ Change the password immediately: open **Users** in the sidebar, select `admin`, and reset its
-password.
+Change the password immediately: open the menu, choose **Administration → Users** and use
+**Reset password** on the `admin` row. Sign in with the new password next time.
+
+The warning in **Administration → Overview** refers to `FLINTBAY_SUPERADMIN_PASSWORD`.
+A reset in the browser survives restarts and leaves this setting unchanged. Before remote use,
+set a strong value in the [environment](environment.md) and run `docker compose up -d` to
+recreate the container. The changed value becomes the administrator's new password.
 
 ## Create the Dashboard
 
@@ -72,17 +79,18 @@ password.
 A workspace is an isolated environment — its screens, Sources, widgets, and connections stay separate
 from every other workspace.
 
-1. Open the **Workspace** selector's options menu (`⋮`) and choose **Create**.
+1. On **No Workspaces**, choose **Create**.
 2. Name the workspace `my-lab` and choose **Create**.
 
 ### Create a Screen, Page, and Gauge
 
-1. Open the **Screen** selector's options menu (`⋮`), choose **Create**, and name the screen
-   `Monitoring`.
-2. Open the **Page** selector's options menu (`⋮`), choose **Create**, and name the page `Sensors`.
-3. Open the page in **Edit mode**, choose **Add widget**, and add a **Gauge**.
-4. Set its label to `Temperature`, range to `0`–`100`, and unit to `°C`.
-5. Keep this page open. Its Gauge will appear in Connection Studio's **Widgets** pane.
+1. On **No Screens**, choose **Create**, name the screen `Monitoring` and choose **Create**.
+2. Repeat on **No Pages** with `Sensors`. Finish or skip the introductory tour.
+3. Choose **Turn on editor → Add Widget → Gauge**. Close the palette if it stays open.
+4. Double-click or double-tap the Gauge. In **Parameters → Core**, keep the range at `0`–`100`.
+5. Expand **Appearance → Widget**. Set **Decimal places** to `1`, **Label** to `Temperature`
+   and **Unit** to `°C`. Choose **Update**. An **Example** reading in the editor is sample data.
+6. Keep this page open. Look for the Gauge's instance name (such as `gauge_abcd`) in Connection Studio.
 
 ## Connect Your First Live Value
 
@@ -96,8 +104,8 @@ command; for example, `flintbay/tutorial/alex-a7f3`.
 2. In **Data**, paste the complete URI
    `mqtt://test.mosquitto.org:1883/flintbay/tutorial/alex-a7f3` into **Paste an address, or search**.
    Pasting starts address intake automatically; Enter submits an address that you typed.
-3. Review the MQTT Source and Endpoint draft, supply any required details, and choose **Add**.
-4. Wait for the new Source and Endpoint to appear in **Data**.
+3. Review the MQTT Source and Endpoint draft, select **QoS 0** for this example and choose **Add**.
+4. Expand the new Source in **Data** to see its Endpoint.
 5. Expand the Endpoint. Because it has no stored payload yet, Connection Studio starts a short preview
    and waits for its first message.
 
@@ -122,7 +130,7 @@ publish again. A non-retained MQTT message sent before the preview starts cannot
 2. In **Widgets**, expand the Gauge and select its `value` port. You may also choose the port first and
    the field second.
 3. Review the proposed `temp → Gauge.value` connection and choose **Connect**.
-4. Publish the same JSON command again. The Gauge updates to `23.5` in real time.
+4. Publish the same JSON command again. Close Connection Studio. The Gauge now reads `23.5 °C`.
 
 Exit edit mode to see the live dashboard. Connection Studio creates or reuses the underlying Binding
 Group and Mapping; open their advanced editors only when you need policies, transforms, triggers,
@@ -139,10 +147,11 @@ Workspace
 
 ## Next Steps
 
+- [Feature Guide](./features.md) — discover endpoints, share readings, add live video and extend a dashboard
 - [MQTT + ESP32 Example](./examples/mqtt-temperature.md) — full hardware tutorial
 - [ROS 2 TurtleBot Control](./examples/ros2-turtlebot.md) — joystick + camera
 - [REST API Polling](./examples/rest-api-polling.md) — chart with live data
-- [Widget Catalog](./widgets.md) — all 42 widget types
+- [Widget Catalog](./widgets.md) — all 44 widget types in 0.2.0
 - [Bindings](./bindings.md) — field-to-port connections and advanced delivery behavior
 - [Data Transforms](./transforms.md) — scale, map, filter incoming data
 - [Reverse Proxy Setup](./reverse-proxy.md) — HTTPS with Nginx/Caddy/Traefik

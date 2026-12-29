@@ -1,17 +1,19 @@
 # Upgrading Flintbay
 
-Flintbay uses a single Docker image with an embedded database. Upgrades are simple: pull the new image and restart.
+Flintbay uses a single Docker image with an embedded database. Before upgrading from 0.1.12
+to 0.2.0, record the old image tag or digest, save a verified backup outside the data volume
+and review the [migration notes](#widget-and-mcp-release-migrations).
 
 ## Standard Upgrade
 
-```bash
-# 1. Create a backup (recommended)
-docker exec flintbay /usr/local/bin/backup.sh
+Complete [Backup Before Upgrade](#backup-before-upgrade) first. If you pinned the image
+in Compose, select the published target version before pulling.
 
-# 2. Pull the latest image
+```bash
+# Pull the configured image
 docker compose pull
 
-# 3. Restart with the new image
+# Restart with the new image
 docker compose up -d
 ```
 
@@ -35,11 +37,70 @@ All data lives in the `flintbay_data` Docker volume:
 - PostgreSQL password
 - Backup files
 
-As long as you don't delete the volume, your data survives any upgrade — with one
-exception, for volumes first created before 2026-07-25. See
+Keeping the volume preserves stored data, but a schema migration can change it and is
+not a substitute for a tested backup. Volumes first created before 2026-07-25 have an
+additional limitation. See
 [Volumes created before 2026-07-25](#volumes-created-before-2026-07-25).
 
 ## Breaking Changes
+
+### Widget and MCP release migrations
+
+Upgrading from 0.1.12 to 0.2.0 runs migrations 021–030 at startup:
+
+- **021–023:** Store versioned widget packages, pin recognized legacy widgets to their
+  built-in versions and track package selection and palette visibility per workspace.
+- **024–027:** Add responsive layouts, optional workspace restrictions on API keys,
+  workspace consent for external models, and page-change receipts and undo snapshots.
+- **028:** Grant `widget_catalogue:manage` to the `admin` and `editor` roles.
+- **029–030:** Record the session limit behind a forced sign-out and store appearance
+  overrides for workspaces, screens, pages and widgets.
+
+The new `dashboard` and `full` presets include `widget_catalogue:manage`. Existing
+keys that already had `workspace:update` (for example older `full` keys) receive it
+automatically, so they keep catalogue access. Other existing keys, such as older
+`dashboard` keys, keep their stored scopes, including after rotation: create a new key
+to gain it.
+Existing unrestricted keys remain unrestricted. Before upgrading,
+save a tested, off-volume database backup and record the exact old image tag or digest.
+These features are not all present in 0.1.12; check release notes for the image you use.
+
+### MCP data boundaries
+
+On releases with workspace-scoped keys, choose the workspace at key creation to narrow
+access; the owner's role and key scopes still apply. See [API keys](api-keys.md).
+Sharing device observations and log/health details with external models is off by
+default per workspace. A workspace administrator must explicitly enable it in the
+workspace settings via a browser session; an API key cannot change it. Configuration
+secrets are masked for API-key responses even when consent is enabled. Masking is not
+a guarantee that arbitrary free text contains no secrets; review data before sharing.
+Package samples are demonstrations, not device observations.
+
+### Optional page renderer
+
+Page preview works without a renderer but returns geometry diagnostics, not screenshots
+or visual rendering. An optional isolated `render` Compose profile exists for the
+separate renderer; it is not part of the standard public Compose file or main image.
+Do not expose its port publicly. A compatible renderer artifact and deployment recipe
+must be supplied by a release before enabling it; do not assume one is published.
+
+### Rollback after upgrading to 0.2.0
+
+**Changing only the image tag is not a database rollback.** Stop all writers and retain
+the current data and an off-volume backup. The safest path is to restore the verified
+pre-upgrade database backup into an isolated datastore using the previous image and
+matching configuration, then test before resuming traffic. Do not start the previous
+application against the upgraded database. Changes made since that backup will be lost. Restore is
+destructive and must not run concurrently with application writers; see
+[Restore from Backup](#restore-from-backup). Back up external PostgreSQL separately.
+
+Schema downgrades can stop when appearance overrides, hidden packages, workspace catalogue
+selections, available versions or widget references to newer packages would be lost.
+Downgrade 028 removes the catalogue permission, its role grants and the scope from stored keys. Downgrade 024
+refuses responsive/non-default layouts or off-grid widget geometry.
+Downgrade 025 revokes workspace-restricted keys rather than widening their access;
+026 deletes stored consent, and 027 deletes page-change receipts and undo snapshots.
+Re-upgrading cannot recover those values. Do not force a downgrade by deleting data.
 
 ### Volumes created before 2026-07-25
 
@@ -118,7 +179,7 @@ password, change the variable and restart.
 
 ### `FLINTBAY_API_ENABLE_DOCS` no longer does anything
 
-From 0.1.12 the image never serves Swagger UI, ReDoc or `/api/openapi.json`, whatever the
+From 0.1.11 the image never serves Swagger UI, ReDoc or `/api/openapi.json`, whatever the
 environment says. Upgrading needs no edit: if the variable is still set, startup logs a warning and
 otherwise ignores it. Remove it from your Compose file to silence the warning. Tooling that fetched
 `/api/openapi.json` from a deployment has to get the schema some other way.
@@ -134,29 +195,60 @@ docker exec flintbay /usr/local/bin/backup.sh
 docker exec flintbay ls -la /var/lib/flintbay/backups/
 ```
 
-Backups are auto-pruned after 7 days.
+Copy the new PostgreSQL dump to a protected location outside the data volume. Replace
+the timestamp below with the actual filename from the listing. These commands assume
+the default container name and a local Bash shell.
+
+```bash
+dump=pg_YYYYMMDD_HHMMSS.sql.gz
+mkdir -p -m 700 "$HOME/flintbay-backups"
+docker cp "flintbay:/var/lib/flintbay/backups/$dump" "$HOME/flintbay-backups/$dump"
+gzip -t "$HOME/flintbay-backups/$dump"
+```
+
+Stop if any command fails. `gzip -t` checks compression integrity only. Verify the dump
+by restoring it into an isolated test database before upgrading. The backup script prunes
+old backups in the volume after 7 days.
 
 ## Restore from Backup
 
-The dump contains no `DROP` statements, so the schema has to be cleared first —
-restoring straight over a populated database fails on the first `CREATE`. Both
-commands read the container's own datastore credentials, so they work whether
-PostgreSQL is embedded or external:
+Stop or isolate all application and external database writers first. Take a separate
+backup of the current database before clearing its schema; this operation destroys
+the current contents. Use a maintenance environment, not a live deployment.
+
+Use an isolated container running the version that created the backup. Check that it
+points to the intended restore database, especially with external PostgreSQL. For the
+default all-in-one installation, stop the web listener, MCP and API while leaving
+PostgreSQL running. Omit `mcp` if disabled. Keep other writers disconnected.
 
 ```bash
-docker exec flintbay sh -c '. /etc/flintbay-datastore.env; PGPASSWORD="$PG_PASS" \
-  psql -h "$PG_HOST" -p "$PG_PORT" -U "$PG_USER" -d "$PG_NAME" \
-  -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"'
-
-docker exec flintbay sh -c '. /etc/flintbay-datastore.env; gzip -dc \
-  /var/lib/flintbay/backups/pg_YYYYMMDD_HHMMSS.sql.gz | PGPASSWORD="$PG_PASS" \
-  psql -h "$PG_HOST" -p "$PG_PORT" -U "$PG_USER" -d "$PG_NAME" -v ON_ERROR_STOP=1'
-
-docker restart flintbay
+docker exec flintbay supervisorctl -c /etc/supervisor/conf.d/flintbay.conf stop caddy mcp api
 ```
 
-`ON_ERROR_STOP=1` matters: without it `psql` reports success after skipping
-statements it could not apply.
+Once the writers have stopped, use the **off-volume** copy from the backup step.
+Set `dump` to the actual filename. Allow enough disk space for the uncompressed SQL.
+The following Bash block checks the archive before touching PostgreSQL and restores
+the schema and data in one transaction:
+
+```bash
+(
+  set -euo pipefail
+  dump=pg_YYYYMMDD_HHMMSS.sql.gz
+  sql=$(mktemp "$HOME/flintbay-backups/restore.XXXXXXXX")
+  trap 'rm -f "$sql"' EXIT
+  gzip -dc "$HOME/flintbay-backups/$dump" > "$sql"
+  tail -n 5 "$sql" | grep -q 'PostgreSQL database dump complete'
+  docker exec -i flintbay sh -ec '. /etc/flintbay-datastore.env
+    PGPASSWORD="$PG_PASS" psql -X -h "$PG_HOST" -p "$PG_PORT" -U "$PG_USER" -d "$PG_NAME" \
+      -1 -v ON_ERROR_STOP=1 -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;" -f -' < "$sql"
+  docker restart flintbay
+)
+```
+
+If a statement fails, `ON_ERROR_STOP=1` stops the restore and `-1` rolls back the
+transaction, including the schema drop. Leave writers stopped until the error is
+resolved. After a successful restart, sign in and verify your dashboards, connections
+and live readings before resuming traffic.
 
 ## Pinning a Version
 
@@ -170,7 +262,7 @@ services:
     image: ghcr.io/flintbayhq/flintbay:0.1.12
 ```
 
-Version tags are immutable: `0.1.12` is never rebuilt or overwritten. For a
+Version tags are immutable: `flintbay:0.1.12` is never rebuilt or overwritten. For a
 guarantee that survives even a registry mistake, pin the index digest instead:
 
 ```yaml
@@ -198,7 +290,7 @@ After upgrading, confirm the container is running what you intended:
 docker exec flintbay cat /app/release.json
 ```
 
-It reports `version`, the git revision and `protection` — `nuitka` from 0.1.12 on.
+It reports `version`, the git revision and `protection` — `nuitka` from 0.1.11 on.
 
 ## ARM64 (Jetson / Raspberry Pi)
 
@@ -223,4 +315,4 @@ docker buildx imagetools inspect ghcr.io/flintbayhq/flintbay:0.1.12
 | "cannot be upgraded by this version" | The volume predates 2026-07-25. See [Volumes created before 2026-07-25](#volumes-created-before-2026-07-25) — do not restart, it will not help |
 | "relation does not exist" during migration | Restarting repeats the same failure. Check `docker logs flintbay` for the recorded schema version and compare against the section above |
 | Lost data after upgrade | You deleted the volume. Restore from backup if available |
-| Want to rollback | Stop container, change image tag to previous version, start |
+| Want to roll back | See [Rollback after upgrading to 0.2.0](#rollback-after-upgrading-to-020); do not merely change the image tag |

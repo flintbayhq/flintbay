@@ -11,6 +11,26 @@ about the deployment is sent anywhere.
 Headings are the bare version, so the anchor for a version is its number without the dots:
 `#012` for 0.1.2.
 
+## 0.2.0
+
+- Security: updated Debian packages and the MediaMTX gateway (1.23.0) in both images, and
+  refreshed web dependencies including Axios.
+- Adding a widget by clicking the palette now looks for a free position. The editor preserves
+  group membership when saving parameters. Create a widget from a starter or import a file
+  through separate actions in the catalogue.
+- **MCP client change:** `create_screen` preserves the existing default screen. Pass
+  `is_default=true` to make a new screen the default for the user.
+- Build reusable widgets from declarative templates. [Import a Climate widget](docs/widgets.md#widget-sdk),
+  preview it, and connect its inputs in Connection Studio.
+- Monitor signal strength and inspect up to eight timed signals with the new
+  `WSignalStrength` and `WOscilloscope` widgets. The oscilloscope exports the visible window to CSV.
+- Use MCP to inspect a dashboard, preview a page plan and roll back changes. Visual previews
+  require the [optional renderer](docs/upgrading.md#optional-page-renderer).
+- **MCP client change:** Before editing an existing mapping, use `preview_binding_mapping_update`.
+  `update_binding_mapping` now takes the confirmed intent, plan fingerprint and an idempotency key.
+  See the [agent guide](docs/mcp/SKILL.md#troubleshoot-a-missing-value).
+- Before upgrading, [back up the installation and review the restore procedure](docs/upgrading.md).
+
 ## 0.1.12
 
 Released 2026-12-05.
@@ -44,7 +64,7 @@ Released 2026-10-22.
   its counts — instead of only that something was sent.
 - Video and stream widgets play through an updated video.js integration.
 - The image's licence label, `org.opencontainers.image.licenses`, is now
-  `LicenseRef-Flintbay-EULA`, and the new labels `io.flintbay.license.terms` (`/app/EULA.txt`) and
+  <code>LicenseRef-Flintbay&#45;EULA</code>, and the new labels `io.flintbay.license.terms` (`/app/EULA.txt`) and
   `io.flintbay.license.url` point at the [EULA](EULA.txt) that governs the image; earlier images
   wrongly said `MIT`.
 - Nothing else changes in how Flintbay is configured or run: the same ports, environment
@@ -69,7 +89,7 @@ Released 2026-10-22.
 - Security: carries the current Debian fixes for expat (CVE-2026-66046, CVE-2026-76956,
   CVE-2026-76957, CVE-2026-77214, CVE-2026-93990).
 - Connecting a widget on the page that is already open shows its data at once. MQTT, WebSocket and
-  ROS 2 widgets used to say "No data" until the page was reloaded.
+  widgets using ROS 2 used to say "No data" until the page was reloaded.
 - A pasted camera address can be added. The track type and direction are asked as plain choices
   instead of a JSON editor, the Endpoint no longer fails validation after its Source was created,
   and a camera attached from the widget's own Bindings tab stays attached after leaving the editor.
@@ -156,7 +176,7 @@ Released 2026-09-27.
   no current preset came back as a `full` key, every rotated key came back with 90 days, and an
   expired key could be rotated back to life. Revoking the old key and creating the new one are now
   one step, so a failure leaves the old key working.
-- Security: the legacy `/api/stream-proxy` socket no longer logs camera passwords. It refuses names
+- Security: the legacy `/api/stream-proxy/ws` socket no longer logs camera passwords. It refuses names
   that resolve to private addresses when `FLINTBAY_ALLOW_PRIVATE_HOSTS=false`, and limits each
   account to 8 concurrent streams (32 in total). It also accepts `?token=` only where query tokens
   are enabled, and it no longer freezes on a stream that produces many decoder warnings.

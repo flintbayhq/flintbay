@@ -6,6 +6,8 @@ Put Flintbay on a Jetson, Raspberry Pi, laptop, or local server. Add live video,
 
 🌐 [Live Demo](https://demo.flintbay.io) · 🏠 [Website](https://flintbay.io) · 💬 [Discord](https://discord.gg/ptCvyXAAnV) · 📝 [Issues](https://github.com/flintbayhq/flintbay/issues)
 
+**[Explore Flintbay’s features](docs/features.md)** · [Connect your first sensor](docs/getting-started.md#connect-your-first-live-value) · [Run locally](#quick-start)
+
 ![Flintbay Demo](demo.gif)
 
 ## From Hardware to a Control Station
@@ -17,10 +19,12 @@ Flintbay packages that reusable layer:
 - **Control + media + telemetry** — joysticks, D-pads, buttons, live streams, gauges, charts, tables, and more in one operator view
 - **Runs beside the machine** — AMD64 and ARM64 images for servers, laptops, Jetson, and Raspberry Pi
 - **4 protocol connectors** — REST, MQTT, WebSocket, and ROS 2 behind the same widget binding model
-- **Visual control-station builder** — arrange 42 reusable widgets for a laptop, tablet, phone, or built-in display
+- **[Shared subscriptions](docs/bindings.md#shared-subscriptions-and-request-deduplication)** — feed a gauge, a chart and a status panel from one endpoint with a single polling loop or subscription
+- **Visual control-station builder** — arrange 44 reusable widgets in 0.2.0 for a laptop, tablet, phone, or built-in display
 - **Command feedback** — fire-and-forget, transport ACK, or execution confirmation by matching reported state
 - **Application plumbing included** — authentication, sessions, workspace RBAC, rate limits, audit logs, reconnect behavior, and persisted layouts
-- **AI-assisted configuration (MCP)** — 42 tools for creating sources, endpoints, widgets, and bindings from supported AI clients
+- **AI-assisted configuration (MCP)** — tools for creating sources, endpoints, widgets, and bindings from supported AI clients
+- **Custom widgets in 0.2.0** — [create a telemetry card](docs/custom-widget.md) from a JSON template or [customize a starter](docs/widgets.md#create-a-widget-from-a-template) in the browser
 - **Local-first** — no cloud service, subscription, or telemetry required
 
 ## What You Can Build
@@ -42,6 +46,7 @@ Flintbay packages that reusable layer:
 services:
   flintbay:
     image: ghcr.io/flintbayhq/flintbay:latest
+    container_name: flintbay
     ports:
       - "19580:19580"                       # web UI, API, MCP
       - "8189:8189/udp"                     # live video (WebRTC)
@@ -76,7 +81,7 @@ right variant for the host, so the same tag works everywhere:
 | | |
 |---|---|
 | **OS** | 64-bit Linux with Docker Engine and Compose v2. On a Raspberry Pi, use a 64-bit OS — there is no 32-bit (armv7) image |
-| **Memory** | About 220 MiB at idle, all services included (measured: 0.1.12 on amd64, `edge` profile, MCP on, no Sources). Plan for 1 GB free; video streams, many Sources and open dashboards add to it |
+| **Memory** | About 220 MiB at idle, all services included (measured: 0.1.11 on amd64, `edge` profile, MCP on, no Sources). Plan for 1 GB free; video streams, many Sources and open dashboards add to it |
 | **Disk** | About 320 MB download, 1.3 GB unpacked. A fresh data volume is about 50 MB and grows with audit and connection logs and with backups |
 | **Network** | Port `19580` for the browser. Port `8189` only for low-latency live video |
 | **Browser** | A current Chrome, Edge, Firefox or Safari, on desktop, tablet or phone |
@@ -113,7 +118,9 @@ gunzip -c flintbay-0.1.12.tar.gz | docker load
 ```
 
 `docker save --platform` requires Docker 28 or later. On older Docker, drop
-the flag. The `pull --platform` above already chose the architecture.
+the flag. The `pull --platform` above already chose the architecture. Before the
+next command, change the Compose image from `:latest` to `:0.1.12` to use the
+loaded tag without a registry pull.
 
 ```bash
 docker compose up -d
@@ -355,13 +362,18 @@ curl -H "X-Memprof-Token: <your-secret>" "http://localhost:19580/api/debug/memor
 
 Flintbay ships with a built-in [MCP server](https://modelcontextprotocol.io/) — no separate install, no extra process to run. Generate a key in the UI and paste the config into your AI tool.
 
+For setup, client configurations, permission checks and revocation see the
+[MCP quickstart](docs/mcp/quickstart.md); agents can use the [widget guide](docs/mcp/SKILL.md).
+
 **Supported clients:** Kiro CLI, Claude Code, Claude Desktop, Cursor, Windsurf, Continue.dev, VS Code (Copilot Chat).
 
 ### Three steps
 
 **1. Generate an API key**
 
-Sidebar → **Administration** → **API Keys** → **Create Key**. Pick a scope (`Dashboard Management` is a good default) and copy the key. It's shown only once.
+Sidebar → **Administration** → **API Keys** → **Create Key**. Select one workspace and an expiry.
+Use read-only access to inspect it or **Dashboard Management** to build pages. Copy the key once
+and keep it in your client configuration. Leave destructive actions off for the first dashboard.
 
 **2. Paste the config**
 
@@ -387,7 +399,7 @@ claude mcp add --transport http flintbay http://localhost:19580/mcp \
   --header "Authorization: Bearer flintbay_pat_..."
 ```
 
-For Claude Desktop (uses the [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) shim since Desktop is stdio-only):
+For Claude Desktop using the third-party [`mcp-remote`](https://www.npmjs.com/package/mcp-remote) bridge:
 
 ```json
 {
@@ -395,7 +407,7 @@ For Claude Desktop (uses the [`mcp-remote`](https://www.npmjs.com/package/mcp-re
     "flintbay": {
       "command": "npx",
       "args": [
-        "mcp-remote",
+        "mcp-remote@0.19.1",
         "http://localhost:19580/mcp",
         "--header",
         "Authorization:Bearer flintbay_pat_..."
@@ -407,11 +419,13 @@ For Claude Desktop (uses the [`mcp-remote`](https://www.npmjs.com/package/mcp-re
 
 **3. Ask**
 
-> *"Create a temperature gauge bound to my MQTT topic `sensors/temp` on broker `mqtt://192.168.1.100`."*
+> In my test workspace, find the MQTT topic `sensors/temp`. Inspect the observed fields,
+> propose a Gauge and preview its connection. Ask before saving. Do not send device commands.
 
-The AI handles widget creation, source setup, and bindings automatically.
+Verify a new message in the browser. For a custom display, follow the
+[two-port widget walkthrough](docs/custom-widget.md). The public demo has MCP disabled.
 
-**42 tools** cover workspaces, widgets, sources/endpoints, bindings, payload discovery, and monitoring.
+MCP tools cover workspaces, widgets, sources/endpoints, bindings, payload discovery, and monitoring.
 
 Set `FLINTBAY_MCP_ENABLE=false` in `docker-compose.yml` to disable the bundled MCP server.
 
@@ -431,8 +445,9 @@ be cleared first, so a plain `psql` replay into a running database fails.
 ## Deployment Administration
 
 Some things belong to the deployment rather than to a workspace: the accounts that
-can sign in, the personal access tokens that reach every workspace their owner
-belongs to, and the platform's own event log. Workspace roles cannot govern them —
+can sign in, the personal access tokens, and the platform's own event log. Keys can
+optionally be restricted to one workspace in releases supporting that feature.
+Workspace roles cannot govern these deployment-wide surfaces —
 an administrator of one workspace has no claim on accounts or events that concern
 the others.
 
@@ -514,8 +529,9 @@ Change language in the sidebar → your name (bottom of the sidebar) → **User 
 
 **Start here**
 
+- [Feature guide](docs/features.md) — endpoint discovery, shared reads, grouped commands, live video, access control and the Widget SDK
 - [Getting Started](docs/getting-started.md) — zero to a first live value through Connection Studio
-- [Widget Catalog](docs/widgets.md) — all 42 widget types and their ports
+- [Widget Catalog](docs/widgets.md) — all 44 widget types in 0.2.0 and their ports
 - [Bindings](docs/bindings.md) — field-to-port connections, advanced Groups/Mappings, transforms, history, triggers, policies, and ACK behavior
 - [Data Transforms](docs/transforms.md) — the 13 transforms, with recipes
 

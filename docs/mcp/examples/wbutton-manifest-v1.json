@@ -1,0 +1,296 @@
+{
+  "schemaVersion": 1,
+  "name": "WButton",
+  "version": "1.0.0",
+  "sdkRange": "^1.0.0",
+  "meta": {
+    "title": "Button",
+    "category": "control",
+    "icon": "buttons_alt",
+    "description": "Momentary push button for triggering actions"
+  },
+  "render": {
+    "chrome": "bare",
+    "pendingOverlay": false
+  },
+  "params": {
+    "button": {
+      "properties": {
+        "mode": {
+          "type": "string",
+          "default": "fire",
+          "enum": [
+            "fire",
+            "ack"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "default": "Label"
+        },
+        "icon": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "severity": {
+          "type": "string",
+          "default": "success",
+          "enum": [
+            "success",
+            "secondary",
+            "info",
+            "warn",
+            "help",
+            "danger",
+            "contrast"
+          ]
+        },
+        "variant": {
+          "type": "string",
+          "default": "filled",
+          "enum": [
+            "filled",
+            "outlined",
+            "text",
+            "link"
+          ]
+        },
+        "rounded": {
+          "type": "boolean",
+          "default": false
+        },
+        "raised": {
+          "type": "boolean",
+          "default": false
+        },
+        "label_size": {
+          "type": [
+            "number",
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "icon_size": {
+          "type": [
+            "number",
+            "string",
+            "null"
+          ],
+          "default": null
+        },
+        "hotkey": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "default": null
+        }
+      }
+    }
+  },
+  "style": {
+    "properties": {}
+  },
+  "size": {
+    "default": {
+      "w": 60,
+      "h": 30
+    },
+    "min": {
+      "w": 30,
+      "h": 20
+    }
+  },
+  "layer": {
+    "z": 5,
+    "static": false
+  },
+  "interaction": {
+    "draggable": true,
+    "resizable": true,
+    "lock_aspect_ratio": false
+  },
+  "editor": {
+    "fields": [
+      {
+        "target": "instance.name",
+        "component": "FInputText",
+        "validation": "name"
+      },
+      {
+        "target": "params.button.mode",
+        "component": "FSelect"
+      },
+      {
+        "target": "params.button.label",
+        "component": "FInputText",
+        "group": "appearance"
+      },
+      {
+        "target": "params.button.icon",
+        "component": "FIconPicker",
+        "group": "appearance"
+      },
+      {
+        "target": "params.button.severity",
+        "component": "FSelect",
+        "group": "appearance"
+      },
+      {
+        "target": "params.button.variant",
+        "component": "FSelect",
+        "group": "appearance"
+      },
+      {
+        "target": "params.button.rounded",
+        "component": "FCheckbox",
+        "group": "appearance"
+      },
+      {
+        "target": "params.button.raised",
+        "component": "FCheckbox",
+        "group": "appearance"
+      },
+      {
+        "target": "params.button.label_size",
+        "component": "FSize",
+        "group": "appearance",
+        "visible_if": [
+          {
+            "param": "params.button.label",
+            "truthy": true
+          }
+        ]
+      },
+      {
+        "target": "params.button.icon_size",
+        "component": "FSize",
+        "group": "appearance",
+        "visible_if": [
+          {
+            "param": "params.button.icon",
+            "truthy": true
+          }
+        ]
+      },
+      {
+        "target": "params.button.hotkey",
+        "component": "FHotkeyPicker",
+        "group": "advanced"
+      },
+      {
+        "target": "instance.description",
+        "component": "FTextarea",
+        "group": "advanced"
+      }
+    ]
+  },
+  "events": {
+    "click": {
+      "port": "click",
+      "modes": [
+        "fire",
+        "ack"
+      ]
+    }
+  },
+  "mode": "params.button.mode",
+  "ports": {
+    "in": {
+      "disabled": {
+        "value_type": "boolean",
+        "direction": "in",
+        "description": "Disable button interaction",
+        "group": "system",
+        "bind_to": "disabled",
+        "semantic": "state",
+        "ack": "none"
+      }
+    },
+    "out": {
+      "click": {
+        "value_type": "json",
+        "direction": "emit",
+        "semantic": "event",
+        "ack": "execution",
+        "description": "Emit event payload when button is clicked",
+        "value_schema": {
+          "type": "object",
+          "properties": {
+            "pressed": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "pressed"
+          ]
+        },
+        "bind_to": "click"
+      }
+    }
+  },
+  "systemStates": {
+    "pending": {
+      "value_type": "boolean",
+      "direction": "in",
+      "description": "Whether a command is pending confirmation",
+      "group": "system",
+      "bind_to": "pending",
+      "semantic": "state",
+      "ack": "none"
+    },
+    "error": {
+      "value_type": "json",
+      "direction": "in",
+      "description": "Error payload if last command failed",
+      "group": "system",
+      "value_schema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "details": {
+            "type": [
+              "object",
+              "array",
+              "string",
+              "number",
+              "boolean",
+              "null"
+            ]
+          },
+          "ts": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ]
+      },
+      "bind_to": "error",
+      "semantic": "state",
+      "ack": "none"
+    }
+  },
+  "permissions": [],
+  "assets": [],
+  "examples": [
+    {
+      "title": "Button click payload",
+      "ports": {
+        "click": {
+          "pressed": true
+        }
+      }
+    }
+  ]
+}

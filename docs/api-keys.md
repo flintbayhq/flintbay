@@ -5,10 +5,16 @@ API keys (Personal Access Tokens) let you authenticate with the Flintbay API and
 ## Who Can Manage Keys
 
 Key management requires a **deployment administrator** session — the account named in
-`FLINTBAY_SUPERADMIN_USERNAME`. A key carries no workspace: it authenticates its owner
-and therefore reaches every workspace that owner belongs to, so a workspace-scoped
-permission would be a narrower gate than the thing it guards. See
+`FLINTBAY_SUPERADMIN_USERNAME`. Key management is deployment-wide. See
 [Security](security.md#deployment-administrators).
+
+In releases supporting workspace restriction, an optional workspace on a key limits
+it to that workspace; without it the key can reach workspaces its owner belongs to.
+The owner's role and key scopes still apply. Rotation preserves the restriction.
+Direct API requests to workspace resources must include the matching
+`Flintbay-Workspace-Id` header. The profile, workspace list and editor-context GET
+are limited exceptions; MCP selects the workspace and sends the header. Older releases
+do not offer this restriction.
 
 Keys also cannot manage keys: these routes require a browser session, which keeps a
 leaked key from minting more.
@@ -29,7 +35,7 @@ scanners can recognise it.
 | Preset | What It Can Do | Use Case |
 |--------|---------------|----------|
 | **read-only** | View screens, pages, widgets, bindings, sources, logs, and workspace members | Monitoring dashboards, read-only integrations |
-| **dashboard** | Full CRUD on screens, pages, widgets, bindings, sources, endpoints — but cannot see the member list | AI assistants (MCP), automation scripts |
+| **dashboard** | Full CRUD on screens, pages, widgets, bindings, sources, endpoints, plus widget catalogue management — but cannot see the member list | AI assistants (MCP), automation scripts |
 | **full** | Everything including workspace management, user admin, member management | Admin automation, CI/CD |
 
 ### Detailed Scopes
@@ -40,14 +46,19 @@ The presets are not nested: `dashboard` is not `read-only` plus writes — it tr
 **read-only** (9 scopes):
 `screen:view`, `page:view`, `widget:view`, `binding:view`, `endpoint:view`, `source:view`, `audit_log:view`, `telemetry:view`, `member:view`
 
-**dashboard** (29 scopes) — every `read-only` scope except `member:view`, plus:
-`screen:create/update/delete/set_default`, `page:create/update/delete/set_default`, `widget:create/update/delete/interact`, `binding:create/update/delete`, `endpoint:create/update/delete`, `source:create/update/delete`
+**dashboard** (30 scopes) — every `read-only` scope except `member:view`, plus:
+`screen:create/update/delete/set_default`, `page:create/update/delete/set_default`, `widget:create/update/delete/interact`, `widget_catalogue:manage`, `binding:create/update/delete`, `endpoint:create/update/delete`, `source:create/update/delete`
 
-**full** (40 scopes) — every `dashboard` scope, plus `member:view` and:
+**full** (41 scopes) — every `dashboard` scope, plus `member:view` and:
 `workspace:update/delete/set_default`, `audit_log:admin`, `user:admin`, `connection_log:admin`, `member:invite/remove/update_role`, `api_key:manage`
 
 > A key never exceeds its owner: a request through it must pass both the key's scopes **and** the
 > owner's role in the workspace it addresses. Scopes narrow, they do not grant.
+
+The catalogue permission is available to workspace `admin` and `editor` roles in
+the release containing migration 028. The upgrade adds it to existing keys that already
+had `workspace:update`. Other existing keys keep their stored scopes, and rotation
+preserves those scopes; create a new key to receive the new permission.
 
 ## Allow Destructive
 
@@ -98,7 +109,8 @@ hands out a new secret:
 
 ```bash
 curl http://localhost:19580/api/screens \
-  -H "Authorization: Bearer flintbay_pat_..."
+  -H "Authorization: Bearer flintbay_pat_..." \
+  -H "Flintbay-Workspace-Id: <workspace-id>"
 ```
 
 ### MCP Server (AI Integration)

@@ -1,0 +1,130 @@
+{
+  "meta": {
+    "icon": "device_thermostat",
+    "title": "Клімат",
+    "category": "display",
+    "description": "Температура, вологість і статус онлайн/офлайн"
+  },
+  "name": "WKlimat",
+  "size": {
+    "min": {
+      "h": 100,
+      "w": 100
+    },
+    "default": {
+      "h": 180,
+      "w": 240
+    }
+  },
+  "layer": {
+    "z": 5,
+    "static": false
+  },
+  "ports": {
+    "in": {
+      "status": {
+        "ack": "none",
+        "semantic": "state",
+        "direction": "in",
+        "value_type": "boolean",
+        "description": "Онлайн/офлайн"
+      },
+      "humidity": {
+        "ack": "none",
+        "semantic": "state",
+        "direction": "in",
+        "value_type": "number",
+        "description": "Відносна вологість, %"
+      },
+      "temperature": {
+        "ack": "none",
+        "semantic": "state",
+        "direction": "in",
+        "value_type": "number",
+        "description": "Температура, °C"
+      }
+    },
+    "out": {}
+  },
+  "style": {
+    "properties": {
+      "color": {
+        "enum": [
+          "content-primary",
+          "content-secondary"
+        ],
+        "type": "string",
+        "default": "content-primary"
+      }
+    }
+  },
+  "assets": [],
+  "editor": {
+    "fields": [
+      {
+        "target": "instance.name",
+        "component": "FInputText",
+        "validation": "name"
+      },
+      {
+        "target": "params.climate.label",
+        "component": "FInputText"
+      },
+      {
+        "target": "instance.description",
+        "advanced": true,
+        "component": "FTextarea"
+      }
+    ]
+  },
+  "events": {},
+  "params": {
+    "climate": {
+      "properties": {
+        "label": {
+          "type": "string",
+          "default": "Клімат",
+          "maxLength": 128
+        }
+      }
+    }
+  },
+  "render": {
+    "chrome": "standard",
+    "preview": "live"
+  },
+  "version": "1.0.1",
+  "examples": [
+    {
+      "ports": {
+        "status": true,
+        "humidity": 41,
+        "temperature": 22.4
+      },
+      "title": "Цех"
+    }
+  ],
+  "sdkRange": "^1.2.0",
+  "composition": {
+    "css": ":host { display: grid; color: var(--fb-content-primary); }\n.climate { padding: 8px; }\n.t { font-size: 32px; font-weight: 700; margin: 4px 0; }\n.h { margin: 4px 0; }\n.s { display: flex; gap: 6px; align-items: center; margin: 4px 0; }\nsvg { width: 16px; }\n.on { color: #34865a; }\n.off { color: #d32f2f; font-weight: 600; }",
+    "html": "<section class=\"climate\">\n  <h2>{{ params.climate.label }}</h2>\n  <p class=\"t\">{{ ports.temperature != null ? fixed(ports.temperature, 1) + ' °C' : '—' }}</p>\n  <p class=\"h\">{{ ports.humidity != null ? string(round(ports.humidity)) + '%' : '—' }}</p>\n  <p class=\"s on\" fb-if=\"ports.status == true\">\n    <svg viewBox=\"0 0 16 16\" role=\"img\" aria-label=\"online\"><circle cx=\"8\" cy=\"8\" r=\"5\" fill=\"currentColor\"/></svg>\n    <span>Онлайн</span>\n  </p>\n  <p class=\"s off\" fb-if=\"ports.status != true\">\n    <svg viewBox=\"0 0 16 16\" role=\"img\" aria-label=\"offline\"><circle cx=\"8\" cy=\"8\" r=\"5\" fill=\"currentColor\"/></svg>\n    <span>Офлайн</span>\n  </p>\n</section>",
+    "type": "template",
+    "templateSyntax": 1
+  },
+  "interaction": {
+    "draggable": true,
+    "resizable": true,
+    "lock_aspect_ratio": false
+  },
+  "permissions": [],
+  "systemStates": {
+    "error": {
+      "ack": "none",
+      "semantic": "state",
+      "direction": "in",
+      "value_type": "json",
+      "description": "Error"
+    }
+  },
+  "schemaVersion": 1
+}

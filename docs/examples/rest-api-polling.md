@@ -79,7 +79,9 @@ Create screen `Weather`, page `Current`.
 | Temp Chart (WChart) | `value` | `current.temperature_2m` |
 | Wind Chart (WSparkline) | `value` | `current.wind_speed_10m` |
 
-> The `history_size: 60` on the endpoint means the chart will show backfill data immediately when you open the page — no waiting for 60 polls to fill up.
+All four widgets [share one polling loop](../bindings.md#shared-subscriptions-and-request-deduplication).
+The endpoint keeps up to 60 samples. Open the page later and the chart can display the samples
+already collected. A newly created endpoint starts with an empty history.
 
 ## 5. Custom REST API Example
 
@@ -160,13 +162,14 @@ Chain multiple transforms:
 | Database dashboard | 5000–10000ms | Reduce DB load |
 | Health check | 10000–30000ms | Just need up/down |
 
-> **Tip:** When no browser tab is viewing the page, Flintbay automatically throttles REST polling to save resources (demand-aware lifecycle). The cached value is replayed instantly when you return.
+> **Tip:** This example keeps polling with the page closed because history is enabled.
+> Without history, fast polls can slow down to the [background interval](../bindings.md#demand-aware-activity).
 
 ## Troubleshooting
 
 | Problem | Fix |
 |---------|-----|
-| Chart shows nothing | Verify `history_size > 0` in endpoint config |
+| Chart shows nothing | Check the last response and the numeric field path. Enable `history_size` if you also need earlier readings. |
 | Wrong value displayed | Use `test_fetch_endpoint` (MCP) or check payload_path |
 | CORS errors in logs | Flintbay backend makes the request, not the browser — CORS doesn't apply |
 | API returns HTML | Check the endpoint address — likely a 404 redirect |
