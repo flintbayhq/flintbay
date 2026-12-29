@@ -13,6 +13,8 @@ Headings are the bare version, so the anchor for a version is its number without
 
 ## 0.2.0
 
+Released 2026-12-29.
+
 - Security: updated Debian packages and the MediaMTX gateway (1.23.0) in both images, and
   refreshed web dependencies including Axios.
 - Adding a widget by clicking the palette now looks for a free position. The editor preserves
@@ -30,6 +32,13 @@ Headings are the bare version, so the anchor for a version is its number without
   `update_binding_mapping` now takes the confirmed intent, plan fingerprint and an idempotency key.
   See the [agent guide](docs/mcp/SKILL.md#troubleshoot-a-missing-value).
 - Before upgrading, [back up the installation and review the restore procedure](docs/upgrading.md).
+
+```
+ghcr.io/flintbayhq/flintbay:0.2.0
+index  sha256:3528180813731491e81b94d74f63535ec98bba7483bb1d360ecedacf67df3c61
+amd64  sha256:4fdc7e55de1d8e80a28a3baa2c362f15077c6fd4ca16100cc7718147078920c6
+arm64  sha256:9aa86b997077b74d998783c3711f23072df0e1c7f7e6b119b3bb617fa96e1b57
+```
 
 ## 0.1.12
 
