@@ -21,6 +21,7 @@ Create a `docker-compose.yml`:
 services:
   flintbay:
     image: ghcr.io/flintbayhq/flintbay:latest
+    container_name: flintbay
     ports:
       - "19580:19580"        # web UI, API, MCP
       - "8189:8189/udp"      # live video (WebRTC)
