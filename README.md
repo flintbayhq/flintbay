@@ -72,7 +72,7 @@ right variant for the host, so the same tag works everywhere:
 | **amd64** (x86_64) | Desktop, server, cloud VMs |
 | **arm64** (aarch64) | Jetson Orin/Nano, Raspberry Pi 4/5 |
 
-> A version tag such as `flintbay:0.1.11` is immutable and covers both
+> A version tag such as `flintbay:0.1.12` is immutable and covers both
 > architectures; `latest` moves only when a stable version is published.
 > Pin a version in production — see [upgrading](docs/upgrading.md).
 
@@ -111,15 +111,15 @@ architecture (`linux/arm64` or `linux/amd64`):
 
 ```bash
 # on a connected machine
-docker pull --platform linux/arm64 ghcr.io/flintbayhq/flintbay:0.1.11
-docker save --platform linux/arm64 ghcr.io/flintbayhq/flintbay:0.1.11 | gzip > flintbay-0.1.11.tar.gz
+docker pull --platform linux/arm64 ghcr.io/flintbayhq/flintbay:0.1.12
+docker save --platform linux/arm64 ghcr.io/flintbayhq/flintbay:0.1.12 | gzip > flintbay-0.1.12.tar.gz
 # on the target
-gunzip -c flintbay-0.1.11.tar.gz | docker load
+gunzip -c flintbay-0.1.12.tar.gz | docker load
 ```
 
 `docker save --platform` requires Docker 28 or later. On older Docker, drop
 the flag. The `pull --platform` above already chose the architecture. Before the
-next command, change the Compose image from `:latest` to `:0.1.11` to use the
+next command, change the Compose image from `:latest` to `:0.1.12` to use the
 loaded tag without a registry pull.
 
 ```bash
