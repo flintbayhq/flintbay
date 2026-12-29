@@ -13,6 +13,8 @@ Headings are the bare version, so the anchor for a version is its number without
 
 ## 0.2.0
 
+- Security: updated Debian packages and the MediaMTX gateway (1.23.0) in both images, and
+  refreshed web dependencies including Axios.
 - Adding a widget by clicking the palette now looks for a free position. The editor preserves
   group membership when saving parameters. Create a widget from a starter or import a file
   through separate actions in the catalogue.
