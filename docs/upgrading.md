@@ -216,25 +216,39 @@ Stop or isolate all application and external database writers first. Take a sepa
 backup of the current database before clearing its schema; this operation destroys
 the current contents. Use a maintenance environment, not a live deployment.
 
-The dump contains no `DROP` statements, so the schema has to be cleared first —
-restoring straight over a populated database fails on the first `CREATE`. Both
-commands read the container's own datastore credentials, so they work whether
-PostgreSQL is embedded or external:
+Use an isolated container running the version that created the backup. Check that it
+points to the intended restore database, especially with external PostgreSQL. For the
+default all-in-one installation, stop the web listener, MCP and API while leaving
+PostgreSQL running. Omit `mcp` if disabled. Keep other writers disconnected.
 
 ```bash
-docker exec flintbay sh -c '. /etc/flintbay-datastore.env; PGPASSWORD="$PG_PASS" \
-  psql -h "$PG_HOST" -p "$PG_PORT" -U "$PG_USER" -d "$PG_NAME" \
-  -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;"'
-
-docker exec flintbay sh -c '. /etc/flintbay-datastore.env; gzip -dc \
-  /var/lib/flintbay/backups/pg_YYYYMMDD_HHMMSS.sql.gz | PGPASSWORD="$PG_PASS" \
-  psql -h "$PG_HOST" -p "$PG_PORT" -U "$PG_USER" -d "$PG_NAME" -v ON_ERROR_STOP=1'
-
-docker restart flintbay
+docker exec flintbay supervisorctl -c /etc/supervisor/conf.d/flintbay.conf stop caddy mcp api
 ```
 
-`ON_ERROR_STOP=1` matters: without it `psql` reports success after skipping
-statements it could not apply.
+Once the writers have stopped, use the **off-volume** copy from the backup step.
+Set `dump` to the actual filename. Allow enough disk space for the uncompressed SQL.
+The following Bash block checks the archive before touching PostgreSQL and restores
+the schema and data in one transaction:
+
+```bash
+(
+  set -euo pipefail
+  dump=pg_YYYYMMDD_HHMMSS.sql.gz
+  sql=$(mktemp "$HOME/flintbay-backups/restore.XXXXXXXX")
+  trap 'rm -f "$sql"' EXIT
+  gzip -dc "$HOME/flintbay-backups/$dump" > "$sql"
+  tail -n 5 "$sql" | grep -q 'PostgreSQL database dump complete'
+  docker exec -i flintbay sh -ec '. /etc/flintbay-datastore.env
+    PGPASSWORD="$PG_PASS" psql -X -h "$PG_HOST" -p "$PG_PORT" -U "$PG_USER" -d "$PG_NAME" \
+      -1 -v ON_ERROR_STOP=1 -c "DROP SCHEMA public CASCADE; CREATE SCHEMA public;" -f -' < "$sql"
+  docker restart flintbay
+)
+```
+
+If a statement fails, `ON_ERROR_STOP=1` stops the restore and `-1` rolls back the
+transaction, including the schema drop. Leave writers stopped until the error is
+resolved. After a successful restart, sign in and verify your dashboards, connections
+and live readings before resuming traffic.
 
 ## Pinning a Version
 
